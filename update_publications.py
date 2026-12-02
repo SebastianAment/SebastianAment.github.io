@@ -2,21 +2,21 @@
 """Fetches publications and citation history, generates JSON data files for
 sebastianament.github.io.
 
-Usage:
+Usage (dependencies are managed by uv; see pyproject.toml):
   # Semantic Scholar (default, used by CI weekly):
-  python3 update_publications.py
+  uv run python update_publications.py
 
   # Google Scholar (more comprehensive, run locally):
-  /Users/sebastianament/opt/miniconda3/bin/python3 update_publications.py --source scholar
+  uv run python update_publications.py --source scholar
 
   # Fill gaps for papers that failed on a previous Scholar run:
-  /Users/sebastianament/opt/miniconda3/bin/python3 update_publications.py --infill
+  uv run python update_publications.py --infill
 
   # With Semantic Scholar API key for higher rate limits:
-  S2_API_KEY=your_key python3 update_publications.py
+  S2_API_KEY=your_key uv run python update_publications.py
 
   # With ScraperAPI key for reliable Google Scholar fetches:
-  SCHOLARLY_SCRAPER_API_KEY=your_key python3 update_publications.py --source scholar
+  SCHOLARLY_SCRAPER_API_KEY=your_key uv run python update_publications.py --source scholar
 
 Options:
   --source s2          Semantic Scholar API (default, reliable for CI)

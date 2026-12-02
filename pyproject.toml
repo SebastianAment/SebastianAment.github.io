@@ -1,0 +1,30 @@
+# Python environment for the site's helper scripts, managed by uv
+# (https://docs.astral.sh/uv/). Exact versions are pinned in uv.lock.
+#
+#   uv run python update_publications.py --source scholar
+#   uv run pytest tests/
+#   uv run --group favicon python generate_favicon.py
+#
+# requirements.txt is still used by the GitHub Actions workflows; keep the
+# two in sync until CI is switched to uv.
+
+[project]
+name = "sebastianament-github-io"
+version = "0"
+requires-python = ">=3.11"
+dependencies = [
+    # Upper bound: scholarly has had breaking API changes between major
+    # versions; cap protects against a surprise.
+    "scholarly>=1.7,<2",
+]
+
+[dependency-groups]
+dev = ["pytest>=7.0"]
+favicon = ["Pillow>=10.0"]
+
+[tool.uv]
+# This is a website, not an installable package.
+package = false
+# scholarly 1.7.x imports bibtexparser.bibdatabase, which bibtexparser 2.x
+# removed, and scholarly doesn't cap the version itself.
+constraint-dependencies = ["bibtexparser<2"]

@@ -16,6 +16,24 @@ touch "$LOCK_FILE"
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" | tee -a "$LOG_FILE"; }
 
+# Python and its dependencies are managed by uv from pyproject.toml/uv.lock,
+# so this works on any machine with uv installed. Look in uv's usual install
+# locations too, in case PATH is minimal (e.g. when run from cron/launchd).
+if ! command -v uv >/dev/null 2>&1; then
+    for d in "$HOME/.local/bin" "$HOME/.cargo/bin" /opt/homebrew/bin /usr/local/bin; do
+        if [ -x "$d/uv" ]; then PATH="$d:$PATH"; break; fi
+    done
+fi
+if ! command -v uv >/dev/null 2>&1; then
+    log "ERROR: uv not found. Install it with 'brew install uv' or"
+    log "       'curl -LsSf https://astral.sh/uv/install.sh | sh', then re-run."
+    exit 1
+fi
+# The repo lives in iCloud Drive; the .nosync suffix keeps the venv out of sync.
+export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-.venv.nosync}"
+# --locked: fail rather than silently drift from uv.lock.
+py() { uv run --locked python "$@"; }
+
 log "==> Pulling latest changes..."
 if ! git pull; then
     log "ERROR: git pull failed (merge conflict or network issue). Aborting."
@@ -30,11 +48,11 @@ fi
 
 log ""
 log "==> Updating publications from Semantic Scholar..."
-python3 update_publications.py
+py update_publications.py
 
 log ""
 log "==> Updating publications from Google Scholar..."
-/Users/sebastianament/opt/miniconda3/bin/python3 update_publications.py --source scholar
+py update_publications.py --source scholar
 
 if git diff --quiet media/; then
     log ""

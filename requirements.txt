@@ -2,6 +2,8 @@
 # Upper bound: scholarly has had breaking API changes between major
 # versions; cap protects the weekly cron job from a surprise.
 scholarly>=1.7,<2
+# scholarly 1.7.x breaks with bibtexparser 2.x (removed bibdatabase module).
+bibtexparser<2
 
 # Required for `generate_favicon.py`
 Pillow>=10.0

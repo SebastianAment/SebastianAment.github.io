@@ -4,3 +4,7 @@ __pycache__/
 .DS_Store
 LogEI.pdf
 *.plan.md
+
+# uv-managed Python environment (.nosync keeps it out of iCloud Drive)
+.venv/
+.venv.nosync/
