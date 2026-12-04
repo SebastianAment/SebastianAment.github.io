@@ -319,3 +319,55 @@ def test_self_author_rules_match_between_python_and_js(name):
     assert js == up.is_self_author(name), (
         f"Python and JS disagree on author identity: {name!r}"
     )
+
+
+# ── llms.txt citation block ─────────────────────────────────────────────────
+
+@pytest.mark.parametrize("n,expected", [
+    (0, 0), (7, 7), (36, 36), (108, 100), (134, 130), (458, 450), (1332, 1300), (12345, 12000),
+])
+def test_lower_bound_floors_to_two_significant_digits(n, expected):
+    assert up._lower_bound(n) == expected
+
+
+def test_llms_citation_block_uses_lower_bounds_and_best_titles():
+    pubs = [
+        {"title": "unexpected improvements to expected improvement for bayesian optimization",
+         "citationCount": 458, "venue": "NeurIPS", "year": 2023},
+        {"title": "Paper B", "citationCount": 134, "venue": "Science Advances", "year": 2021},
+        {"title": "Paper C", "citationCount": 108, "venue": "", "year": 2021},
+        {"title": "Paper D", "citationCount": 5, "venue": "X", "year": 2020},
+    ] + [{"title": f"Filler {i}", "citationCount": 1} for i in range(30)]
+    titles = {up._paper_key(pubs[0]["title"]):
+              "Unexpected Improvements to Expected Improvement for Bayesian Optimization"}
+    block = up._render_llms_citations(pubs, citedby=1332, source="Google Scholar", titles=titles)
+    lines = block.splitlines()
+    assert lines[0] == "30+ publications, 1,300+ citations on Google Scholar."
+    assert '"Unexpected Improvements to Expected Improvement for Bayesian Optimization" (NeurIPS 2023 Spotlight): 450+ citations' in block
+    assert '"Paper B" (Science Advances, 2021): 130+ citations' in block
+    assert '"Paper C" (2021): 100+ citations' in block
+    assert "Paper D" not in block  # only the top three
+
+
+def test_llms_total_never_below_sum_of_papers():
+    pubs = [{"title": "A", "citationCount": 700}, {"title": "B", "citationCount": 650}]
+    # A stale citedby (e.g. from an older history file) must not lower the total.
+    assert "1,300+ citations" in up._render_llms_citations(pubs, citedby=1256, source="Google Scholar")
+
+
+def test_replace_between_markers(tmp_path):
+    f = tmp_path / "llms.txt"
+    f.write_text("intro\n<!-- S -->\nold\n<!-- E -->\noutro\n")
+    assert up._replace_between_markers(str(f), "<!-- S -->", "<!-- E -->", "new") is True
+    assert f.read_text() == "intro\n<!-- S -->\nnew\n<!-- E -->\noutro\n"
+    # Unchanged content is a no-op; missing markers leave the file alone.
+    assert up._replace_between_markers(str(f), "<!-- S -->", "<!-- E -->", "new") is False
+    assert up._replace_between_markers(str(f), "<!-- X -->", "<!-- E -->", "other") is False
+    assert f.read_text() == "intro\n<!-- S -->\nnew\n<!-- E -->\noutro\n"
+
+
+def test_committed_llms_txt_has_citation_markers():
+    with open(os.path.join(ROOT, "llms.txt")) as f:
+        text = f.read()
+    start = text.index(up.LLMS_START_MARKER)
+    assert text.index(up.LLMS_END_MARKER) > start
