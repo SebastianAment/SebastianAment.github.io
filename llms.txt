@@ -73,6 +73,7 @@ https://sebastianament.github.io/#publications
 
 ## Profiles
 - Website: https://sebastianament.github.io
+- Résumé (2 pages, PDF): https://sebastianament.github.io/media/Sebastian_Ament_Resume.pdf
 - Google Scholar: https://scholar.google.com/citations?user=1vkpStcAAAAJ
 - GitHub: https://github.com/SebastianAment
 - LinkedIn: https://www.linkedin.com/in/amentsebastian
