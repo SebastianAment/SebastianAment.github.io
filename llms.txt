@@ -18,9 +18,9 @@ April 2026.
   co-founded a workstream building RL environments for scientific intelligence in LLM
   post-training, including for Muse Spark and Muse Wonder, and grew it from zero to 60+
   contributors.
-- Technical lead of AutoML for Large Models in the Adaptive Experimentation group (Central
-  Applied Science), using scaling laws to predict full-scale results from small runs, with
-  material savings at Meta's scale.
+- Technical lead of the AutoML for Large Models workstream in the Adaptive Experimentation
+  group (Central Applied Science), using scaling laws to predict full-scale results from small
+  runs, with material savings at Meta's scale.
 - Created LogEI (NeurIPS 2023 spotlight), now the default for choosing experiments in BoTorch
   and Ax.
 - Conceived Empirical GPs (ICML 2026), deployed to stop unpromising training runs early;
