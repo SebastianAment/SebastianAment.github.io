@@ -27,4 +27,6 @@ favicon = ["Pillow>=10.0"]
 package = false
 # scholarly 1.7.x imports bibtexparser.bibdatabase, which bibtexparser 2.x
 # removed, and scholarly doesn't cap the version itself.
-constraint-dependencies = ["bibtexparser<2"]
+# scholarly 1.7.x also passes `proxies=` to httpx.Client, which httpx 0.28
+# removed; without the cap the free-proxy fallback crashes.
+constraint-dependencies = ["bibtexparser<2", "httpx<0.28"]

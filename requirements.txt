@@ -4,6 +4,8 @@
 scholarly>=1.7,<2
 # scholarly 1.7.x breaks with bibtexparser 2.x (removed bibdatabase module).
 bibtexparser<2
+# scholarly 1.7.x passes `proxies=` to httpx.Client (removed in httpx 0.28).
+httpx<0.28
 
 # Required for `generate_favicon.py`
 Pillow>=10.0

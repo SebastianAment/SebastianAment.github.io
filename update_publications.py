@@ -548,6 +548,97 @@ def _merge_citation(citation_papers, key, new):
     }
 
 
+def _read_json_or_none(path):
+    """Parse a JSON file, returning None if it is missing, unreadable or invalid."""
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _load_cached_papers(cache_path):
+    """Return the per-paper entries (with history) from an existing cache file."""
+    data = _read_json_or_none(cache_path)
+    papers = data.get("papers") if isinstance(data, dict) else None
+    if not isinstance(papers, dict):
+        return {}
+    return {
+        k: v for k, v in papers.items()
+        if isinstance(v, dict) and v.get("citations_by_year")
+    }
+
+
+# Publication fields that only a successful per-paper fill provides; the
+# profile-page stub has the title, year and citation count but none of these.
+_PUB_DETAIL_FIELDS = ("authors", "venue", "url", "pdf", "arxiv")
+
+
+def _load_cached_pub_details(pubs_path):
+    """Map paper key -> previously saved publication entry."""
+    data = _read_json_or_none(pubs_path)
+    if not isinstance(data, list):
+        return {}
+    return {
+        _paper_key(p["title"]): p
+        for p in data
+        if isinstance(p, dict) and p.get("title")
+    }
+
+
+def _with_cached_pub_details(pub, cached_pubs):
+    """Fill a publication's empty detail fields from its previously saved entry.
+
+    When a fill fails, only the stub is left, so without this a blocked run
+    would strip every author list, venue and link from the publication list.
+    Fresh values always win; only empty fields are filled.
+    """
+    cached = cached_pubs.get(_paper_key(pub.get("title", "")))
+    if not cached:
+        return pub
+    merged = dict(pub)
+    for field in _PUB_DETAIL_FIELDS:
+        if not merged.get(field) and cached.get(field):
+            merged[field] = cached[field]
+    if merged.get("year") is None and cached.get("year") is not None:
+        merged["year"] = cached["year"]
+    return merged
+
+
+def _with_cached_papers(citation_papers, cached_papers):
+    """Fill papers missing from this run with their previously cached history.
+
+    Freshly fetched entries win; cached ones only cover papers that failed to
+    fill (rate limiting, blocked pages), so a bad run never erases history.
+    """
+    return {**cached_papers, **citation_papers}
+
+
+def _history_regression(new_history, prev_history):
+    """Return a reason string if *new_history* has much less data than before.
+
+    Used as a last line of defence before overwriting the Scholar history:
+    losing more than half the papers or half the aggregate citations in one
+    run means the fetch went wrong, not that citations disappeared.
+    """
+    if not prev_history:
+        return None
+
+    def n_papers(h):
+        return sum(1 for p in (h.get("papers") or {}).values() if p.get("citations_by_year"))
+
+    def total(h):
+        return sum((h.get("aggregate") or {}).values())
+
+    prev_n, new_n = n_papers(prev_history), n_papers(new_history)
+    if prev_n and new_n < prev_n / 2:
+        return f"papers with history dropped from {prev_n} to {new_n}"
+    prev_t, new_t = total(prev_history), total(new_history)
+    if prev_t and new_t < prev_t / 2:
+        return f"aggregate citations dropped from {prev_t} to {new_t}"
+    return None
+
+
 def _save_partial_cache(cache_path, citation_papers, author_data=None):
     """Persist citation history mid-run so a crash doesn't lose work."""
     if author_data and author_data.get("cites_per_year"):
@@ -568,13 +659,21 @@ def _save_partial_cache(cache_path, citation_papers, author_data=None):
         "source": "google_scholar",
         "citedby": (author_data or {}).get("citedby", 0),
         "aggregate": aggregate,
+        "aggregate_source": (
+            "author_chart" if author_data and author_data.get("cites_per_year") else "paper_sum"
+        ),
         "papers": citation_papers,
     }
-    os.makedirs(os.path.dirname(cache_path), exist_ok=True)
-    tmp = cache_path + ".tmp"
+    _write_json_atomic(cache_path, payload)
+
+
+def _write_json_atomic(path, data):
+    """Write JSON via a temp file + rename so readers never see a partial file."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    tmp = path + ".tmp"
     with open(tmp, "w") as f:
-        json.dump(payload, f, indent=2)
-    os.replace(tmp, cache_path)
+        json.dump(data, f, indent=2)
+    os.replace(tmp, path)
 
 
 def _fetch_with_proxy_fallback(proxy_mode):
@@ -588,7 +687,10 @@ def _fetch_with_proxy_fallback(proxy_mode):
 
     def _do_fetch():
         author = scholarly.search_author_id(SCHOLAR_AUTHOR_ID)
-        return scholarly.fill(author, sections=["basics", "publications"])
+        # "counts" parses the per-year chart from the same profile page (no extra
+        # request); it is the aggregate used below, and the only per-year data
+        # left when Google blocks the per-paper detail pages.
+        return scholarly.fill(author, sections=["basics", "counts", "publications"])
 
     try:
         return _do_fetch()
@@ -607,6 +709,11 @@ def fetch_from_google_scholar(proxy_mode="auto"):
     from scholarly import scholarly
 
     proxy_mode = _setup_scholar_proxy(proxy_mode)
+
+    # Read the previous data up front: the partial saves below overwrite
+    # SCHOLAR_HISTORY_PATH, so re-reading it later would see this run's data.
+    cached_papers = _load_cached_papers(SCHOLAR_HISTORY_PATH)
+    cached_pub_details = _load_cached_pub_details(SCHOLAR_PUBS_PATH)
 
     print("  Looking up Google Scholar profile...")
     author = _fetch_with_proxy_fallback(proxy_mode)
@@ -643,7 +750,11 @@ def fetch_from_google_scholar(proxy_mode="auto"):
 
         # Persist incrementally so a crash mid-run preserves progress.
         if i and i % 10 == 0:
-            _save_partial_cache(SCHOLAR_HISTORY_PATH, citation_papers, author)
+            _save_partial_cache(
+                SCHOLAR_HISTORY_PATH,
+                _with_cached_papers(citation_papers, cached_papers),
+                author,
+            )
 
     # Retry failures once with longer waits + proxy fallback if not already on it.
     if failed:
@@ -685,16 +796,14 @@ def fetch_from_google_scholar(proxy_mode="auto"):
     publications = _deduplicate_by_title(raw_publications)
     print(f"  After deduplication: {len(publications)} (from {len(raw_publications)})")
 
+    # Keep previously saved authors, venues and links for papers that failed
+    # to fill this run.
+    publications = [_with_cached_pub_details(p, cached_pub_details) for p in publications]
+
     publications = _merge_manual_and_sort(publications)
 
-    # Merge with previously cached citation history to preserve data from
-    # papers that failed to fill this run (rate limiting).
-    if os.path.exists(SCHOLAR_HISTORY_PATH):
-        with open(SCHOLAR_HISTORY_PATH) as f:
-            prev_cache = json.load(f)
-        for key, prev in prev_cache.get("papers", {}).items():
-            if key not in citation_papers and prev.get("citations_by_year"):
-                citation_papers[key] = prev
+    # Keep previously cached history for papers that failed to fill this run.
+    citation_papers = _with_cached_papers(citation_papers, cached_papers)
 
     # Use the author-level citation data from Google Scholar's profile sidebar.
     # This is the exact aggregate shown on the profile — already deduplicated
@@ -717,6 +826,8 @@ def fetch_from_google_scholar(proxy_mode="auto"):
         "source": "google_scholar",
         "citedby": author_citedby,
         "aggregate": aggregate,
+        # Tells --infill whether the aggregate may be recomputed from papers.
+        "aggregate_source": "author_chart" if author_cites_per_year else "paper_sum",
         "papers": citation_papers,
     }
 
@@ -791,14 +902,16 @@ def _infill_missing_citations():
             print(f"    Error: {e}")
 
     if filled > 0:
-        # Rebuild aggregate
-        aggregate = {}
-        for pd in papers.values():
-            for year, count in pd.get("citations_by_year", {}).items():
-                aggregate[year] = aggregate.get(year, 0) + count
+        # Rebuild the aggregate from papers, unless it is Google Scholar's own
+        # per-year chart, which is more accurate than any per-paper sum.
+        if cache.get("aggregate_source") != "author_chart":
+            aggregate = {}
+            for pd in papers.values():
+                for year, count in pd.get("citations_by_year", {}).items():
+                    aggregate[year] = aggregate.get(year, 0) + count
+            cache["aggregate"] = dict(sorted(aggregate.items()))
 
         cache["papers"] = papers
-        cache["aggregate"] = dict(sorted(aggregate.items()))
         cache["fetched_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
         with open(SCHOLAR_HISTORY_PATH, "w") as f:
@@ -1016,15 +1129,33 @@ def main():
     elif args.source == "scholar":
         print("Fetching from Google Scholar...")
 
-        # Load the previous cache *before* we overwrite it, so the coherence
-        # check can show run-over-run deltas.
-        prev_cache = None
-        if os.path.exists(SCHOLAR_HISTORY_PATH):
+        # Keep the previous history file's exact bytes *before* the fetch's
+        # partial saves overwrite it: the coherence check compares against it,
+        # and restoring the bytes keeps an unchanged run a true no-op in git.
+        try:
+            with open(SCHOLAR_HISTORY_PATH, "rb") as f:
+                prev_raw = f.read()
+        except OSError:
+            prev_raw = None
+        try:
+            prev_cache = json.loads(prev_raw) if prev_raw is not None else None
+        except ValueError:
+            prev_cache = None
+
+        def restore_previous_history():
+            """Undo the fetch's partial saves, if it made any."""
+            if prev_raw is None:
+                return
             try:
-                with open(SCHOLAR_HISTORY_PATH) as f:
-                    prev_cache = json.load(f)
-            except Exception:
-                prev_cache = None
+                with open(SCHOLAR_HISTORY_PATH, "rb") as f:
+                    if f.read() == prev_raw:
+                        return
+            except OSError:
+                pass
+            tmp = SCHOLAR_HISTORY_PATH + ".tmp"
+            with open(tmp, "wb") as f:
+                f.write(prev_raw)
+            os.replace(tmp, SCHOLAR_HISTORY_PATH)
 
         try:
             publications, citation_history = fetch_from_google_scholar(
@@ -1034,11 +1165,18 @@ def main():
             # Google Scholar rate-limits aggressively. If the fetch fails,
             # keep the previously cached files and exit gracefully.
             print(f"\n  Error: {e}")
-            if os.path.exists(SCHOLAR_PUBS_PATH) and os.path.exists(SCHOLAR_HISTORY_PATH):
+            restore_previous_history()
+            if prev_raw is not None and os.path.exists(SCHOLAR_PUBS_PATH):
                 print("  Using previously cached Scholar data (files unchanged).")
+            elif os.path.exists(SCHOLAR_HISTORY_PATH):
+                print(f"  Kept partial progress in {SCHOLAR_HISTORY_PATH}.")
             else:
                 print("  No cached data available. Try again after a few minutes.")
             return
+        except BaseException:
+            # Ctrl-C or a kill: still leave the last good history in place.
+            restore_previous_history()
+            raise
 
         print(f"Total publications: {len(publications)}")
 
@@ -1046,8 +1184,18 @@ def main():
         # include a 'coherence' block so the saved JSON records the audit.
         issues = _check_citation_coherence(citation_history, publications, prev_cache)
 
+        # Put the previous version back so the guard and change check below
+        # compare against the last good run rather than this run's partial data.
+        restore_previous_history()
+
         pubs_written = _write_json_if_changed(SCHOLAR_PUBS_PATH, publications, volatile_keys=())
-        hist_written = _write_json_if_changed(SCHOLAR_HISTORY_PATH, citation_history)
+        regression = _history_regression(citation_history, prev_cache)
+        if regression:
+            print(f"\n  WARNING: not saving Scholar citation history: {regression}.")
+            print("  The fetch likely failed; keeping the previous history file.")
+            hist_written = False
+        else:
+            hist_written = _write_json_if_changed(SCHOLAR_HISTORY_PATH, citation_history)
 
         if pubs_written:
             print(f"Saved {SCHOLAR_PUBS_PATH}")

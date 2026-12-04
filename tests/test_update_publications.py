@@ -16,9 +16,15 @@ from update_publications import (
     _normalize_title,
     _paper_key,
     _process_filled_pub,
+    _history_regression,
+    _load_cached_papers,
+    _load_cached_pub_details,
     _save_partial_cache,
+    _with_cached_papers,
+    _with_cached_pub_details,
     extract_paper_id,
 )
+import update_publications
 
 
 class TestNormalizeTitle:
@@ -424,3 +430,261 @@ class TestSavePartialCache:
         cache_path = tmp_path / "out.json"
         _save_partial_cache(str(cache_path), {}, None)
         assert not (tmp_path / "out.json.tmp").exists()
+
+
+class TestCachedPapers:
+    def test_load_keeps_only_papers_with_history(self, tmp_path):
+        path = tmp_path / "h.json"
+        path.write_text(json.dumps({"papers": {
+            "a": {"title": "A", "citationCount": 3, "citations_by_year": {"2024": 3}},
+            "b": {"title": "B", "citationCount": 0, "citations_by_year": {}},
+        }}))
+        assert set(_load_cached_papers(str(path))) == {"a"}
+
+    def test_load_missing_or_corrupt_file_is_empty(self, tmp_path):
+        assert _load_cached_papers(str(tmp_path / "nope.json")) == {}
+        bad = tmp_path / "bad.json"
+        bad.write_text("{not json")
+        assert _load_cached_papers(str(bad)) == {}
+
+    def test_fresh_entries_win_cached_fill_gaps(self):
+        cached = {"a": {"citations_by_year": {"2024": 1}}, "b": {"citations_by_year": {"2024": 2}}}
+        fresh = {"a": {"citations_by_year": {"2024": 5}}}
+        merged = _with_cached_papers(fresh, cached)
+        assert merged["a"] == fresh["a"]
+        assert merged["b"] == cached["b"]
+
+
+class TestHistoryRegression:
+    PREV = {
+        "aggregate": {"2024": 60, "2025": 40},
+        "papers": {k: {"citations_by_year": {"2024": 1}} for k in "abcd"},
+    }
+
+    def test_no_previous_history_never_regresses(self):
+        assert _history_regression({"aggregate": {}, "papers": {}}, None) is None
+
+    def test_similar_history_is_fine(self):
+        new = {"aggregate": {"2024": 60, "2025": 45}, "papers": dict(self.PREV["papers"])}
+        assert _history_regression(new, self.PREV) is None
+
+    def test_empty_history_is_flagged(self):
+        # The Dec 2026 failure: every fill failed -> 0 papers, empty aggregate.
+        assert _history_regression({"aggregate": {}, "papers": {}}, self.PREV)
+
+    def test_aggregate_collapse_is_flagged(self):
+        new = {"aggregate": {"2024": 10}, "papers": dict(self.PREV["papers"])}
+        assert "aggregate" in _history_regression(new, self.PREV)
+
+
+def _install_fake_scholarly(monkeypatch, fill, search_pubs=None):
+    import types
+    fake = types.ModuleType("scholarly")
+    fake.scholarly = types.SimpleNamespace(fill=fill, search_pubs=search_pubs, use_proxy=lambda pg: None)
+    fake.ProxyGenerator = lambda: types.SimpleNamespace(FreeProxies=lambda: None)
+    monkeypatch.setitem(sys.modules, "scholarly", fake)
+
+
+def _blocked_fill(_pub):
+    # What scholarly raises when Google serves its JS "Verifying..." page.
+    raise AttributeError("'NoneType' object has no attribute 'text'")
+
+
+class TestScholarFetchWhenFillsFail:
+    """Regression test for the Dec 2026 run where Google blocked every
+    per-paper page: partial saves overwrote the history file before the
+    'merge with previous cache' step re-read it, wiping all history, and the
+    bare profile stubs stripped every author list, venue and link."""
+
+    N = 12
+
+    def _setup(self, tmp_path, monkeypatch, cites_per_year=None):
+        key = update_publications._paper_key
+        hist_path = tmp_path / "citation_history_scholar.json"
+        pubs_path = tmp_path / "publications_scholar.json"
+        prev_papers = {
+            key(f"Paper {i}"): {
+                "title": f"Paper {i}", "citationCount": 10,
+                "citations_by_year": {"2024": 4, "2025": 6},
+            }
+            for i in range(self.N)
+        }
+        hist_path.write_text(json.dumps({"papers": prev_papers, "aggregate": {}}))
+        pubs_path.write_text(json.dumps([
+            {"title": f"Paper {i}", "year": 2024, "venue": f"Venue {i}", "citationCount": 9,
+             "url": f"https://example.org/{i}", "authors": ["A Author", "S Ament"], "pdf": ""}
+            for i in range(self.N)
+        ]))
+        monkeypatch.setattr(update_publications, "SCHOLAR_HISTORY_PATH", str(hist_path))
+        monkeypatch.setattr(update_publications, "SCHOLAR_PUBS_PATH", str(pubs_path))
+
+        stubs = [{"bib": {"title": f"Paper {i}", "pub_year": "2024"}, "num_citations": 11}
+                 for i in range(self.N)]
+        author = {"publications": stubs, "citedby": 132}
+        if cites_per_year:
+            author["cites_per_year"] = cites_per_year
+
+        _install_fake_scholarly(monkeypatch, _blocked_fill)
+        monkeypatch.setattr(update_publications, "_setup_scholar_proxy", lambda m: "direct")
+        monkeypatch.setattr(update_publications, "_fetch_with_proxy_fallback", lambda m: author)
+        monkeypatch.setattr(update_publications, "_enable_free_proxy_fallback", lambda: False)
+        monkeypatch.setattr(update_publications.time, "sleep", lambda s: None)
+        return hist_path, prev_papers
+
+    def test_keeps_cached_history(self, tmp_path, monkeypatch):
+        hist_path, prev_papers = self._setup(tmp_path, monkeypatch)
+        publications, history = update_publications.fetch_from_google_scholar("direct")
+        assert history["papers"] == prev_papers
+        assert sum(history["aggregate"].values()) == self.N * 10
+        assert history["aggregate_source"] == "paper_sum"
+        # The mid-run partial save must not have erased the history either.
+        assert len(json.loads(hist_path.read_text())["papers"]) == self.N
+
+    def test_keeps_cached_publication_details_with_fresh_counts(self, tmp_path, monkeypatch):
+        self._setup(tmp_path, monkeypatch)
+        publications, _ = update_publications.fetch_from_google_scholar("direct")
+        assert len(publications) == self.N
+        for p in publications:
+            assert p["authors"] == ["A Author", "S Ament"]
+            assert p["venue"].startswith("Venue ")
+            assert p["url"].startswith("https://example.org/")
+            assert p["citationCount"] == 11  # fresh count from the profile page
+
+    def test_uses_author_chart_for_aggregate(self, tmp_path, monkeypatch):
+        self._setup(tmp_path, monkeypatch, cites_per_year={2024: 50, 2025: 82})
+        _, history = update_publications.fetch_from_google_scholar("direct")
+        assert history["aggregate"] == {"2024": 50, "2025": 82}
+        assert history["aggregate_source"] == "author_chart"
+
+
+class TestCachedPubDetails:
+    def test_fills_only_empty_fields(self):
+        cached = {_paper_key("T"): {"title": "T", "authors": ["Old"], "venue": "V", "url": "u", "year": 2020}}
+        fresh = {"title": "T", "authors": ["New"], "venue": "", "url": "", "year": None, "citationCount": 5}
+        merged = _with_cached_pub_details(fresh, cached)
+        assert merged["authors"] == ["New"]
+        assert merged["venue"] == "V" and merged["url"] == "u" and merged["year"] == 2020
+        assert merged["citationCount"] == 5
+        assert fresh["venue"] == ""  # input not mutated
+
+    def test_unknown_paper_unchanged(self):
+        pub = {"title": "Nope", "authors": []}
+        assert _with_cached_pub_details(pub, {}) is pub
+
+    def test_load_tolerates_bad_files(self, tmp_path):
+        assert _load_cached_pub_details(str(tmp_path / "missing.json")) == {}
+        f = tmp_path / "obj.json"
+        f.write_text(json.dumps({"not": "a list"}))
+        assert _load_cached_pub_details(str(f)) == {}
+        f.write_text(json.dumps([{"title": "A"}, "junk", {"no_title": 1}]))
+        assert list(_load_cached_pub_details(str(f))) == [_paper_key("A")]
+
+
+class TestLoadCachedPapersMalformed:
+    def test_null_papers_and_non_dict_entries(self, tmp_path):
+        f = tmp_path / "h.json"
+        f.write_text(json.dumps({"papers": None}))
+        assert _load_cached_papers(str(f)) == {}
+        f.write_text(json.dumps({"papers": {"a": None, "b": "x", "c": {"citations_by_year": {"2024": 1}}}}))
+        assert set(_load_cached_papers(str(f))) == {"c"}
+        f.write_text(json.dumps([1, 2]))
+        assert _load_cached_papers(str(f)) == {}
+
+
+class TestScholarMainRestoresHistory:
+    """main() must leave the previous history file byte-for-byte in place when
+    the fetch fails, is interrupted, or produces far less data."""
+
+    # Deliberately not json.dump(indent=2) output: restoring must keep bytes.
+    PREV_RAW = (
+        '{"papers": {"a": {"title": "A", "citationCount": 100, "citations_by_year": {"2024": 100}}},'
+        ' "aggregate": {"2024": 100}, "citedby": 100}\n'
+    )
+
+    def _setup(self, tmp_path, monkeypatch, fetch):
+        hist = tmp_path / "citation_history_scholar.json"
+        pubs = tmp_path / "publications_scholar.json"
+        hist.write_text(self.PREV_RAW)
+        pubs.write_text("[]")
+        monkeypatch.setattr(update_publications, "SCHOLAR_HISTORY_PATH", str(hist))
+        monkeypatch.setattr(update_publications, "SCHOLAR_PUBS_PATH", str(pubs))
+        monkeypatch.setattr(update_publications, "fetch_from_google_scholar", fetch)
+        monkeypatch.setattr(sys, "argv", ["update_publications.py", "--source", "scholar"])
+        return hist
+
+    @staticmethod
+    def _partial_save():
+        # Simulate the fetch's mid-run save clobbering the file.
+        update_publications._save_partial_cache(update_publications.SCHOLAR_HISTORY_PATH, {}, None)
+
+    def test_guard_keeps_previous_file_when_history_collapses(self, tmp_path, monkeypatch):
+        def fetch(proxy_mode):
+            self._partial_save()
+            return ([{"title": "A", "citationCount": 100, "year": 2024}],
+                    {"citedby": 100, "aggregate": {}, "papers": {}})
+        hist = self._setup(tmp_path, monkeypatch, fetch)
+        update_publications.main()
+        assert hist.read_text() == self.PREV_RAW
+
+    def test_exception_restores_previous_file(self, tmp_path, monkeypatch):
+        def fetch(proxy_mode):
+            self._partial_save()
+            raise RuntimeError("Cannot Fetch from Google Scholar.")
+        hist = self._setup(tmp_path, monkeypatch, fetch)
+        update_publications.main()
+        assert hist.read_text() == self.PREV_RAW
+        assert not (tmp_path / "citation_history_scholar.json.tmp").exists()
+
+    def test_interrupt_restores_previous_file_and_reraises(self, tmp_path, monkeypatch):
+        import pytest
+
+        def fetch(proxy_mode):
+            self._partial_save()
+            raise KeyboardInterrupt
+        hist = self._setup(tmp_path, monkeypatch, fetch)
+        with pytest.raises(KeyboardInterrupt):
+            update_publications.main()
+        assert hist.read_text() == self.PREV_RAW
+
+    def test_good_run_writes_new_history(self, tmp_path, monkeypatch):
+        new_history = {"citedby": 120, "aggregate": {"2024": 100, "2025": 20},
+                       "aggregate_source": "author_chart",
+                       "papers": {"a": {"title": "A", "citationCount": 120,
+                                        "citations_by_year": {"2024": 100, "2025": 20}}}}
+
+        def fetch(proxy_mode):
+            self._partial_save()
+            return [{"title": "A", "citationCount": 120, "year": 2024}], dict(new_history)
+        hist = self._setup(tmp_path, monkeypatch, fetch)
+        update_publications.main()
+        written = json.loads(hist.read_text())
+        assert written["aggregate"] == new_history["aggregate"]
+        assert written["papers"] == new_history["papers"]
+
+
+class TestInfillKeepsAuthorChart:
+    def _run(self, tmp_path, monkeypatch, aggregate_source):
+        hist = tmp_path / "citation_history_scholar.json"
+        hist.write_text(json.dumps({
+            "aggregate": {"2024": 500}, "aggregate_source": aggregate_source,
+            "papers": {"a": {"title": "A", "citationCount": 3, "citations_by_year": {}}},
+        }))
+        monkeypatch.setattr(update_publications, "SCHOLAR_HISTORY_PATH", str(hist))
+        monkeypatch.setattr(update_publications, "SCHOLAR_PUBS_PATH", str(tmp_path / "none.json"))
+        monkeypatch.setattr(update_publications.time, "sleep", lambda s: None)
+        _install_fake_scholarly(
+            monkeypatch,
+            fill=lambda pub: {"cites_per_year": {2024: 3}, "num_citations": 3},
+            search_pubs=lambda title: iter([{"bib": {"title": title}}]),
+        )
+        update_publications._infill_missing_citations()
+        return json.loads(hist.read_text())
+
+    def test_author_chart_aggregate_is_kept(self, tmp_path, monkeypatch):
+        written = self._run(tmp_path, monkeypatch, "author_chart")
+        assert written["aggregate"] == {"2024": 500}
+        assert written["papers"]["a"]["citations_by_year"] == {"2024": 3}
+
+    def test_paper_sum_aggregate_is_rebuilt(self, tmp_path, monkeypatch):
+        written = self._run(tmp_path, monkeypatch, "paper_sum")
+        assert written["aggregate"] == {"2024": 3}
