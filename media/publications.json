@@ -116,7 +116,7 @@
     "title": "Ax: A Platform for Adaptive Experimentation",
     "year": 2025,
     "venue": "AutoML",
-    "citationCount": 49,
+    "citationCount": 53,
     "url": "https://www.semanticscholar.org/paper/a3af9cb9b758ac4931eb30e031698793eee9e56a",
     "authors": [
       "Miles Olson",
@@ -200,7 +200,7 @@
     "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
     "year": 2023,
     "venue": "Neural Information Processing Systems",
-    "citationCount": 330,
+    "citationCount": 335,
     "url": "https://www.semanticscholar.org/paper/0a1bf4740dc9f02c292d5489c5097cc8da7f4368",
     "authors": [
       "Sebastian E. Ament",
@@ -256,7 +256,7 @@
     "title": "Probabilistic phase labeling and lattice refinement for autonomous materials research",
     "year": 2023,
     "venue": "npj Computational Materials",
-    "citationCount": 13,
+    "citationCount": 14,
     "url": "https://www.semanticscholar.org/paper/b1896486477e753e9b51442c48f055083ce3e684",
     "authors": [
       "Ming-Chiang Chang",

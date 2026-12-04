@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-11-30T22:06:55.729918+00:00",
+  "fetched_at": "2026-12-04T05:50:54.390582+00:00",
   "aggregate": {
     "2017": 2,
     "2018": 4,
@@ -8,9 +8,9 @@
     "2021": 49,
     "2022": 65,
     "2023": 82,
-    "2024": 83,
-    "2025": 139,
-    "2026": 261,
+    "2024": 84,
+    "2025": 140,
+    "2026": 263,
     "2027": 7
   },
   "papers": {
@@ -100,9 +100,9 @@
     },
     "probabilistic_phase_labeling_and_lattice_refinement_for_auto": {
       "title": "Probabilistic phase labeling and lattice refinement for autonomous materials research",
-      "citationCount": 13,
+      "citationCount": 14,
       "citations_by_year": {
-        "2026": 7,
+        "2026": 8,
         "2025": 4,
         "2027": 1
       }
@@ -339,11 +339,12 @@
     },
     "ax_a_platform_for_adaptive_experimentation": {
       "title": "Ax: A Platform for Adaptive Experimentation",
-      "citationCount": 49,
+      "citationCount": 53,
       "citations_by_year": {
         "2027": 1,
-        "2026": 37,
-        "2025": 10
+        "2026": 38,
+        "2025": 11,
+        "2024": 1
       }
     },
     "impedance_of_a_cylindrical_dipole_sinusoidal_current_distrib": {
