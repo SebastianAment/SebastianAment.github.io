@@ -444,9 +444,9 @@ a:hover {
 
 /* About section: image + text side by side on desktop */
 .about-content {
-    display: flex;
-    gap: 1.5em;
-    align-items: flex-start;
+    /* The photo and profile card float together on the left; the text flows beside them and,
+       when the window is narrower and the text runs longer, continues at full width below. */
+    display: flow-root;
 }
 
 .profile-picture {
@@ -459,6 +459,70 @@ a:hover {
 
 .about-text p:first-child {
     margin-top: 0;
+}
+
+/* No trailing paragraph margin: the panel padding (and, on phones, the gap to the
+   profile card) sets the space after the last line. */
+.about-text p:last-child {
+    margin-bottom: 0;
+}
+
+/* About, photo column: the photo with a small profile card under it, so the column
+   carries quick facts instead of empty space when the text runs longer. */
+.about-side {
+    float: left;
+    width: clamp(190px, 28%, 250px);
+    margin: 0 1.5em 1em 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.about-side .profile-picture {
+    width: 100%;
+}
+
+.profile-card {
+    font-size: 13px;
+    line-height: 1.6;
+    padding-top: 1em;
+    border-top: var(--divider);
+}
+
+.profile-title {
+    color: var(--text-white);
+    font-size: 15px;
+}
+
+.profile-field {
+    opacity: 0.8;
+}
+
+.profile-links {
+    margin-top: 0.6em;
+}
+
+.profile-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--text-color);
+}
+
+.profile-links a:hover {
+    color: var(--accent-color);
+}
+
+.profile-links svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+}
+
+/* Text continues under the photo column: close the card with a matching divider. */
+#about.about-wrapped .profile-card {
+    border-bottom: var(--divider);
+    padding-bottom: 1em;
 }
 
 /* Narrow/mobile: show hamburger, hide header nav + header theme toggle */
@@ -503,13 +567,43 @@ a:hover {
 
 @media (max-width: 600px) {
     .about-content {
+        display: flex;
         flex-direction: column;
         align-items: center;
+        gap: 1em;
     }
 
-    .profile-picture {
+    /* Phones: photo, then a compact profile card (links in a row), then the bio. */
+    .about-side {
+        display: contents;
+    }
+
+    .profile-picture,
+    .about-side .profile-picture {
         width: 85%;
         max-width: 400px;
+    }
+
+    .profile-card {
+        order: 1;
+        align-self: stretch;
+        text-align: center;
+        border-top: none;
+        border-bottom: var(--divider);
+        padding: 0 0 1em;
+    }
+
+    /* Links as a balanced 2 × 2 grid (one row of four where it fits, below). */
+    .profile-links {
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+        justify-content: center;
+        justify-items: start;
+        gap: 0.25em 1.6em;
+    }
+
+    .about-text {
+        order: 2;
     }
 
     main {
@@ -1198,6 +1292,16 @@ a.pub-title:hover {
     .profile-picture {
         max-width: 140px;
     }
+
+    .about-side {
+        width: auto;
+        float: none;
+        margin: 0 0 1em 0;
+    }
+
+    .profile-card {
+        display: none;
+    }
 }
 
 /* ── 404 ────────────────────────────────────────────────────────────────── */
@@ -1274,4 +1378,11 @@ a.pub-title:hover {
 .pub-equal-note {
     font-style: italic;
     white-space: nowrap;
+}
+
+/* Wider phones (after the 600px rules so it wins): the four links fit in one row. */
+@media (min-width: 440px) and (max-width: 600px) {
+    .profile-links {
+        grid-template-columns: repeat(4, auto);
+    }
 }

@@ -16,7 +16,7 @@
     <link rel="preload" href="media/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Cache-busting: bump ?v= whenever styles.css / chart.js / gp-background.js
          change, so returning visitors never run a stale copy against new markup. -->
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link rel="stylesheet" href="styles.css?v=10">
     <link rel="preload" href="media/la_square.jpg" as="image">
     <meta name="theme-color" content="#f8f8f8">
     <script>
@@ -82,6 +82,10 @@
         </symbol>
         <symbol id="icon-github" viewBox="0 0 24 24">
             <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+        </symbol>
+        <symbol id="icon-resume" viewBox="0 0 24 24">
+            <!-- A résumé page: folded corner, a small portrait and text lines cut out, in the same filled style as the other icons. -->
+            <path fill-rule="evenodd" d="M6 1.5h9.5L21 7v13.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-17a2 2 0 0 1 2-2zM9.3 5.4a2.1 2.1 0 1 0 0 4.2a2.1 2.1 0 1 0 0-4.2zM6.3 13.6c0-1.9 1.4-3 3-3s3 1.1 3 3zM14 9h4v1.8h-4zM14 12h4v1.8h-4zM7 16h11v1.8H7zM7 19h7.5v1.8H7z"/>
         </symbol>
         <symbol id="icon-sun" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="5"/>
@@ -152,37 +156,70 @@
         <section id="about" class="fade-in">
             <h2>About</h2>
             <div class="about-content">
-                <img src="media/la_square.jpg" alt="Portrait of Sebastian Ament" class="profile-picture">
+                <div class="about-side">
+                    <img src="media/la_square.jpg" alt="Portrait of Sebastian Ament" class="profile-picture">
+                    <div class="profile-card">
+                        <div class="profile-title">Research Scientist</div>
+                        <div class="profile-field">Optimization &amp; Machine Learning</div>
+                        <ul class="profile-links">
+                            <li><a href="https://scholar.google.com/citations?user=1vkpStcAAAAJ&hl" target="_blank" rel="noopener"><svg><use href="#icon-scholar"></use></svg>Google Scholar</a></li>
+                            <li><a href="https://www.linkedin.com/in/amentsebastian" target="_blank" rel="noopener"><svg><use href="#icon-linkedin"></use></svg>LinkedIn</a></li>
+                            <li><a href="https://github.com/SebastianAment" target="_blank" rel="noopener"><svg><use href="#icon-github"></use></svg>GitHub</a></li>
+                            <li><a href="media/Sebastian_Ament_Resume.pdf" type="application/pdf" target="_blank" rel="noopener"><svg><use href="#icon-resume"></use></svg>Résumé</a></li>
+                        </ul>
+                    </div>
+                </div>
                 <div class="about-text">
                     <p>
                         I am a research scientist and technical leader in numerical optimization, Bayesian optimization, and machine learning,
                         developing state-of-the-art methods (NeurIPS, ICML) and deploying them at scale.
-                        Most recently, I designed a new general-purpose numerical optimizer that placed
+                        Recently, I designed a new general-purpose numerical optimizer that placed
                         <a href="https://github.com/artificial-scientist-lab/Learn2Design-2026#round-4-leaderboard">first of 110 teams</a>
                         in the Learn2Design NeurIPS 2026 competition.
                     </p>
                     <p>
-                        As a Staff Research Scientist at Meta until 2026, I led the AutoML for Large Models workstream,
-                        then co-founded and led another on RL environments for scientific intelligence in LLM post-training.
-                        Before that, I created LogEI, now the default for choosing experiments in BoTorch and Ax.
+                        As a Staff Research Scientist at Meta until September 2026, I was the technical lead of the AutoML for Large Models
+                        workstream and later of one I co-founded on RL environments for scientific intelligence in LLM post-training.
+                        Prior to that, I created LogEI, now the default for choosing experiments in BoTorch and Ax,
+                        and led the AI-driven design of
+                        <a href="#project-concrete">lower-carbon concrete now used at a Meta data center</a>.
                     </p>
                     <p>
-                        My PhD in computer science is from Cornell University, where I worked with
-                        <a href="https://www.cs.cornell.edu/gomes/">Professor Carla Gomes</a>.
-                        Applications of my work range from
-                        <a href="#project-sara">autonomous materials discovery</a>
-                        to <a href="#project-concrete">lower-carbon concrete now used at a Meta data center</a>;
-                        see Selected Projects below, and my <a href="media/Sebastian_Ament_Resume.pdf" type="application/pdf" target="_blank" rel="noopener">résumé</a> for details.
+                        I received my PhD in computer science from Cornell University, where I worked with
+                        <a href="https://www.cs.cornell.edu/gomes/">Professor Carla Gomes</a>
+                        on sparse and Bayesian optimization and on
+                        <a href="#project-sara">autonomous materials discovery</a>.
+                        See Selected Projects below for more.
                     </p>
                     <p>
                         When I am not penciling Greek letters or
                         hunting down missing minus signs in code,
                         I enjoy cycling, dancing tango, and playing the piano.
-                        <a href="https://www.youtube.com/watch?v=87j4FRmfjyQ">Hear me play a tango that I transcribed here</a>
+                        <a href="https://www.youtube.com/watch?v=87j4FRmfjyQ">Hear me play a tango that I transcribed here</a>.
                     </p>
                 </div>
             </div>
         </section>
+        <script>
+            // When the text runs past the photo column and continues under it, close the profile card with a
+            // divider (class about-wrapped). Stable: adding the divider only moves the wrapped text further down.
+            (() => {
+                const about = document.getElementById('about');
+                const side = about.querySelector('.about-side');
+                const text = about.querySelector('.about-text');
+                const links = about.querySelector('.profile-links');
+                const update = () => {
+                    const sideStyle = getComputedStyle(side);
+                    const floating = sideStyle.float === 'left' && sideStyle.display !== 'contents';
+                    const lineHeight = parseFloat(getComputedStyle(text).lineHeight) || 24;
+                    const wraps = floating &&
+                        text.getBoundingClientRect().bottom > links.getBoundingClientRect().bottom + lineHeight;
+                    about.classList.toggle('about-wrapped', wraps);
+                };
+                if ('ResizeObserver' in window) new ResizeObserver(update).observe(about);
+                update();
+            })();
+        </script>
         <section id="projects" class="fade-in">
             <h2>Selected Projects</h2>
             <div id="project-concrete" class="project">
