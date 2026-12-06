@@ -1085,10 +1085,11 @@ a.pub-title:hover {
 }
 
 /* ── Print / Save-as-PDF ──────────────────────────────────────────────────
-   Until there is a downloadable CV, printing this page is the de-facto CV
-   path, so it has to produce a clean document. Critically, .fade-in sections
-   are still at opacity 0 if they were never scrolled into view — without the
-   override below, printing a freshly loaded page yields blank sections. */
+   The résumé is a separate PDF (media/), but visitors still print this page
+   to keep a copy, so it has to produce a clean document. Critically, .fade-in
+   sections are still at opacity 0 if they were never scrolled into view —
+   without the override below, printing a freshly loaded page yields blank
+   sections. */
 @media print {
     /* Reveal everything, regardless of scroll position or JS state. */
     .js-anim .fade-in,
