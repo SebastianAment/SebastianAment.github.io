@@ -1,19 +1,19 @@
 {
-  "fetched_at": "2026-10-27T21:12:24.680957+00:00",
+  "fetched_at": "2026-12-06T11:18:30.786204+00:00",
   "source": "google_scholar",
-  "citedby": 1256,
+  "citedby": 1340,
   "aggregate": {
-    "2017": 2,
     "2018": 4,
     "2019": 5,
     "2020": 19,
-    "2021": 40,
-    "2022": 95,
+    "2021": 41,
+    "2022": 96,
     "2023": 100,
-    "2024": 166,
-    "2025": 339,
-    "2026": 456
+    "2024": 168,
+    "2025": 347,
+    "2026": 544
   },
+  "aggregate_source": "author_chart",
   "papers": {
     "unexpected_improvements_to_expected_improvement_for_bayesian": {
       "title": "Unexpected improvements to expected improvement for bayesian optimization",
@@ -341,5 +341,45 @@
         "2023": 1
       }
     }
+  },
+  "coherence": {
+    "citedby": 1340,
+    "sum_aggregate": 1324,
+    "sum_paper_counts": 1324,
+    "gap_total_minus_aggregate": 16,
+    "issues": [
+      {
+        "severity": "WARN",
+        "message": "chart-vs-total gap moved by -14 since last run (prev gap=30, now=16). New citations may be missing from recent-year bars; see if Scholar is logged in."
+      },
+      {
+        "severity": "INFO",
+        "message": "citedby: 1256 -> 1340 (+84)"
+      },
+      {
+        "severity": "INFO",
+        "message": "  2017: 2 -> 0 (-2)"
+      },
+      {
+        "severity": "INFO",
+        "message": "  2021: 40 -> 41 (+1)"
+      },
+      {
+        "severity": "INFO",
+        "message": "  2022: 95 -> 96 (+1)"
+      },
+      {
+        "severity": "INFO",
+        "message": "  2024: 166 -> 168 (+2)"
+      },
+      {
+        "severity": "INFO",
+        "message": "  2025: 339 -> 347 (+8)"
+      },
+      {
+        "severity": "INFO",
+        "message": "  2026: 456 -> 544 (+88)"
+      }
+    ]
   }
 }
