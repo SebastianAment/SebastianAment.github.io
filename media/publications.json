@@ -80,7 +80,7 @@
   {
     "title": "Predictable Scaling: Efficient Model Exploration via Scaling-Law Prediction",
     "year": 2026,
-    "venue": "",
+    "venue": "arXiv.org",
     "citationCount": 0,
     "url": "https://www.semanticscholar.org/paper/894288278e8b6d2964e91a8f059a8e4e2b20787c",
     "authors": [
@@ -110,7 +110,7 @@
     ],
     "pdf": "",
     "arxiv": "https://arxiv.org/abs/2610.23453",
-    "bibtex": "@Inproceedings{Wesanekar2026PredictableSE,\n author = {Aishwarya Wesanekar and Sheng-Tao Yang and Jia-Wei Zang and Flavio Sales Truzzi and Chen Chen and Nader Beigiparast and Sheng-Yuan Huang and Roshanak Zilouchian Moghaddam and Vitor Cid and Colin B. Clement and Vinayak Thapliyal and Sebastian E. Ament and Jihao Andreas Lin and Vincent A. Huang and Kai-Wen Han and Bo Jiang and Wen-Lin Chen and Chao Chen and Ashwin Kumar and Maximilian Balandat and David Eriksson and Yi-Fei Zhang and Pan Zhong},\n title = {Predictable Scaling: Efficient Model Exploration via Scaling-Law Prediction},\n year = {2026}\n}\n"
+    "bibtex": "@Inproceedings{Wesanekar2026PredictableSE,\n author = {Aishwarya Wesanekar and Sheng-Tao Yang and Jia-Wei Zang and Flavio Sales Truzzi and Chen Chen and Nader Beigiparast and Sheng-Yuan Huang and Roshanak Zilouchian Moghaddam and Vitor Cid and Colin B. Clement and Vinayak Thapliyal and Sebastian E. Ament and Jihao Andreas Lin and Vincent A. Huang and Kai-Wen Han and Bo Jiang and Wen-Lin Chen and Chao Chen and Ashwin Kumar and Maximilian Balandat and David Eriksson and Yi-Fei Zhang and Pan Zhong},\n booktitle = {arXiv.org},\n title = {Predictable Scaling: Efficient Model Exploration via Scaling-Law Prediction},\n year = {2026}\n}\n"
   },
   {
     "title": "Ax: A Platform for Adaptive Experimentation",
@@ -217,7 +217,7 @@
     "title": "Bayesian Optimization over High-Dimensional Combinatorial Spaces via Dictionary-based Embeddings",
     "year": 2023,
     "venue": "International Conference on Artificial Intelligence and Statistics",
-    "citationCount": 48,
+    "citationCount": 49,
     "url": "https://www.semanticscholar.org/paper/68500e037f95d21e2d169f81e696e1e0461546bb",
     "authors": [
       "Aryan Deshwal",
@@ -256,7 +256,7 @@
     "title": "Probabilistic phase labeling and lattice refinement for autonomous materials research",
     "year": 2023,
     "venue": "npj Computational Materials",
-    "citationCount": 14,
+    "citationCount": 15,
     "url": "https://www.semanticscholar.org/paper/b1896486477e753e9b51442c48f055083ce3e684",
     "authors": [
       "Ming-Chiang Chang",
@@ -335,7 +335,7 @@
     "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
     "year": 2021,
     "venue": "Science Advances",
-    "citationCount": 122,
+    "citationCount": 123,
     "url": "https://www.semanticscholar.org/paper/f97f4660ef463ab04d8d869ce5ab4206f5583b8f",
     "authors": [
       "Sebastian E. Ament",
@@ -601,7 +601,7 @@
     "title": "Accurate and efficient numerical calculation of stable densities via optimized quadrature and asymptotics",
     "year": 2016,
     "venue": "Statistics and computing",
-    "citationCount": 24,
+    "citationCount": 25,
     "url": "https://www.semanticscholar.org/paper/76f269dedd7d9776c67738e160ad4e9ad30882c1",
     "authors": [
       "Sebastian E. Ament",

@@ -1,16 +1,16 @@
 {
-  "fetched_at": "2026-12-06T10:18:10.340376+00:00",
+  "fetched_at": "2026-12-07T22:38:06.616331+00:00",
   "aggregate": {
     "2017": 2,
     "2018": 4,
     "2019": 8,
-    "2020": 28,
+    "2020": 29,
     "2021": 49,
     "2022": 65,
     "2023": 82,
     "2024": 84,
-    "2025": 139,
-    "2026": 263,
+    "2025": 138,
+    "2026": 265,
     "2027": 8
   },
   "papers": {
@@ -69,7 +69,7 @@
     },
     "bayesian_optimization_over_highdimensional_combinatorial_spa": {
       "title": "Bayesian Optimization over High-Dimensional Combinatorial Spaces via Dictionary-based Embeddings",
-      "citationCount": 48,
+      "citationCount": 49,
       "citations_by_year": {
         "2027": 1,
         "2026": 15,
@@ -100,9 +100,9 @@
     },
     "probabilistic_phase_labeling_and_lattice_refinement_for_auto": {
       "title": "Probabilistic phase labeling and lattice refinement for autonomous materials research",
-      "citationCount": 14,
+      "citationCount": 15,
       "citations_by_year": {
-        "2026": 8,
+        "2026": 9,
         "2025": 4,
         "2027": 1
       }
@@ -137,11 +137,11 @@
     },
     "autonomous_materials_synthesis_via_hierarchical_active_learn": {
       "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
-      "citationCount": 122,
+      "citationCount": 123,
       "citations_by_year": {
         "2027": 1,
-        "2026": 28,
-        "2025": 23,
+        "2026": 29,
+        "2025": 22,
         "2024": 15,
         "2023": 20,
         "2022": 10,
@@ -300,7 +300,7 @@
     },
     "accurate_and_efficient_numerical_calculation_of_stable_densi": {
       "title": "Accurate and efficient numerical calculation of stable densities via optimized quadrature and asymptotics",
-      "citationCount": 24,
+      "citationCount": 25,
       "citations_by_year": {
         "2026": 3,
         "2025": 1,
@@ -308,7 +308,7 @@
         "2023": 5,
         "2022": 3,
         "2021": 1,
-        "2020": 5,
+        "2020": 6,
         "2018": 1,
         "2017": 1
       }

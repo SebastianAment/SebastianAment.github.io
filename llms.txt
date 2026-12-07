@@ -62,7 +62,7 @@ April 2026.
 30+ publications, 1,300+ citations on Google Scholar.
 
 Most cited:
-- "Unexpected Improvements to Expected Improvement for Bayesian Optimization" (NeurIPS 2023 Spotlight): 450+ citations
+- "Unexpected Improvements to Expected Improvement for Bayesian Optimization" (NeurIPS 2023 Spotlight): 460+ citations
 - "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams" (Science Advances, 2021): 130+ citations
 - "Automating crystal-structure phase mapping by combining deep learning with constraint reasoning" (Nature Machine Intelligence, 2021): 100+ citations
 <!-- /CITATIONS -->
