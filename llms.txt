@@ -6,8 +6,8 @@ Bayesian optimization, and machine learning who develops state-of-the-art method
 (NeurIPS, ICML) and deploys them at scale. Since leaving Meta in September 2026, he has been
 working as an independent scientist on a new general-purpose optimizer for
 high-dimensional, constrained problems, including the stiff, ill-conditioned ones common in
-science and engineering. It placed first of 110 teams in Learn2Design, a NeurIPS 2026
-competition on designing gravitational-wave detectors.
+science and engineering. It won Learn2Design, a NeurIPS 2026 competition with 110 teams on
+designing gravitational-wave detectors.
 
 ## Experience
 Meta, New York: Research Scientist (Jul 2022–Jan 2024), Senior Research Scientist
@@ -41,7 +41,7 @@ April 2026.
   Lenwood Thorne Medal in Mathematics; Computer Science Prize for Academic Excellence.
 
 ## Honors
-- First of 110 teams, Learn2Design (NeurIPS 2026 competition).
+- Winner (first of 110 teams), Learn2Design (NeurIPS 2026 competition).
 - Most Innovative Partnership, Building Innovation Awards 2025 (sustainable concrete).
 - 2025 Slag Cement in Sustainable Concrete Project of the Year, Lower Carbon Concrete category
   (Slag Cement Association).

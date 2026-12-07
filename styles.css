@@ -1386,3 +1386,64 @@ a.pub-title:hover {
         grid-template-columns: repeat(4, auto);
     }
 }
+
+/* Publications: Selected / All switch. Only with JS (html.js); without JS both lists show. */
+.pub-view-toggle {
+    display: none;
+    gap: 0.25em;
+    margin: 0.25em 0 0.5em;
+}
+
+html.js .pub-view-toggle {
+    display: flex;
+}
+
+html.js #publications:not(.pubs-all) #all-publications,
+html.js #publications.pubs-all #selected-publications {
+    display: none;
+}
+
+#all-publications {
+    margin-top: 1em;
+}
+
+@media print {
+    .pub-view-toggle {
+        display: none !important;
+    }
+}
+
+/* Open source & talks: two compact lists side by side, stacked on narrow screens. */
+#talks-software h2 {
+    padding-bottom: 0.5em;
+    border-bottom: var(--divider);
+}
+
+.compact-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5em;
+}
+
+.compact-columns h3 {
+    margin: 0 0 0.4em;
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--text-white);
+}
+
+.compact-list {
+    list-style: disc;
+    margin: 0 0 0 1.2em;
+    font-size: 14px;
+}
+
+.compact-list li {
+    margin-bottom: 0.4em;
+}
+
+@media (max-width: 768px) {
+    .compact-columns {
+        grid-template-columns: 1fr;
+    }
+}

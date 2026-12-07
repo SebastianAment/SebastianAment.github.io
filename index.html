@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Sebastian Ament - research scientist in numerical optimization, Bayesian optimization, and machine learning who develops state-of-the-art methods and deploys them at scale. Formerly Staff Research Scientist at Meta.">
-    <title>Sebastian Ament - Machine Learning Research Scientist</title>
+    <title>Sebastian Ament · Research Scientist, Optimization and Machine Learning</title>
     <meta property="og:title" content="Sebastian Ament">
     <meta property="og:description" content="Research scientist in numerical optimization, Bayesian optimization, and machine learning. Formerly Staff Research Scientist at Meta.">
     <meta property="og:image" content="https://sebastianament.github.io/media/la_square.jpg">
@@ -16,7 +16,7 @@
     <link rel="preload" href="media/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Cache-busting: bump ?v= whenever styles.css / chart.js / gp-background.js
          change, so returning visitors never run a stale copy against new markup. -->
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=11">
     <link rel="preload" href="media/la_square.jpg" as="image">
     <meta name="theme-color" content="#f8f8f8">
     <script>
@@ -48,6 +48,8 @@
         // can never leave the page permanently blank. Set here (head, pre-body)
         // so there is no flash of visible-then-hidden content.
         document.documentElement.classList.add('js-anim');
+        // Publications: the Selected/All switch only exists when JS runs; without JS both lists show.
+        document.documentElement.classList.add('js');
     </script>
     <link rel="author" href="llms.txt">
     <script type="application/ld+json">
@@ -173,9 +175,9 @@
                     <p>
                         I am a research scientist and technical leader in numerical optimization, Bayesian optimization, and machine learning,
                         developing state-of-the-art methods (NeurIPS, ICML) and deploying them at scale.
-                        Recently, I designed a new general-purpose numerical optimizer that placed
-                        <a href="https://github.com/artificial-scientist-lab/Learn2Design-2026#round-4-leaderboard">first of 110 teams</a>
-                        in the Learn2Design NeurIPS 2026 competition.
+                        Recently, I designed a new general-purpose numerical optimizer that won
+                        the Learn2Design NeurIPS 2026 competition
+                        (<a href="https://github.com/artificial-scientist-lab/Learn2Design-2026#round-4-leaderboard">first of 110 teams</a>).
                     </p>
                     <p>
                         As a Staff Research Scientist at Meta until September 2026, I was the technical lead of the AutoML for Large Models
@@ -310,6 +312,24 @@
         </section>
         <section id="publications" class="fade-in">
             <h2>Publications <a href="https://scholar.google.com/citations?user=1vkpStcAAAAJ&hl" target="_blank" rel="noopener" class="section-icon" aria-label="Google Scholar profile"><svg><use href="#icon-scholar"></use></svg></a></h2>
+            <!-- Selected publications: the résumé's selection and order (most cited first), kept by hand.
+                 Change it together with CV/Sebastian_Ament_Resume.tex. "All" shows the auto-updated list. -->
+            <div class="pub-view-toggle" id="pub-view-toggle" role="group" aria-label="Publications shown">
+                <button type="button" class="sort-btn active" data-view="selected" aria-pressed="true">Selected</button>
+                <button type="button" class="sort-btn" data-view="all" aria-pressed="false">All<span id="pub-all-count"></span></button>
+            </div>
+            <ul id="selected-publications" class="selected-publications">
+                <li class="publication"><strong><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/419f72cbd568ad62183f8132a3605a2a-Abstract-Conference.html" class="pub-title">Unexpected Improvements to Expected Improvement for Bayesian Optimization</a></strong><br><span class="pub-authors"><strong class="author-self">Sebastian Ament</strong>, Samuel Daulton, David Eriksson, Maximilian Balandat, Eytan Bakshy</span><br><span class="pub-meta">NeurIPS 2023 <span class="pub-badge">Spotlight</span></span></li>
+                <li class="publication"><strong><a href="https://www.science.org/doi/10.1126/sciadv.abg4930" class="pub-title">Autonomous Materials Synthesis via Hierarchical Active Learning of Nonequilibrium Phase Diagrams</a></strong><br><span class="pub-authors"><strong class="author-self">Sebastian Ament</strong>, Maximilian Amsler, Duncan R. Sutherland, Ming-Chiang Chang, Dan Guevarra, Aine B. Connolly, John M. Gregoire, Michael O. Thompson, Carla P. Gomes, R. Bruce van Dover</span><br><span class="pub-meta">Science Advances 2021</span></li>
+                <li class="publication"><strong><a href="https://arxiv.org/abs/2310.18288" class="pub-title">Sustainable Concrete via Bayesian Optimization</a></strong><br><span class="pub-authors"><strong class="author-self">Sebastian Ament</strong>, Andrew Witte, Nishant Garg, Julius Kusuma</span><br><span class="pub-meta">NeurIPS 2023 RealML Workshop <span class="pub-badge">Best-paper finalist</span></span></li>
+                <li class="publication"><strong><a href="https://proceedings.mlr.press/v162/ament22a.html" class="pub-title">Scalable First-Order Bayesian Optimization via Structured Automatic Differentiation</a></strong><br><span class="pub-authors"><strong class="author-self">Sebastian Ament</strong>, Carla P. Gomes</span><br><span class="pub-meta">ICML 2022</span></li>
+                <li class="publication"><strong><a href="https://proceedings.mlr.press/v139/ament21a.html" class="pub-title">Sparse Bayesian Learning via Stepwise Regression</a></strong><br><span class="pub-authors"><strong class="author-self">Sebastian Ament</strong>, Carla P. Gomes</span><br><span class="pub-meta">ICML 2021</span></li>
+                <li class="publication"><strong><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/7124771cf8c9b0f6e9c7fec0a66c5866-Abstract-Conference.html" class="pub-title">Robust Gaussian Processes via Relevance Pursuit</a></strong><br><span class="pub-authors"><strong class="author-self">Sebastian Ament</strong>, Elizabeth Santorella, David Eriksson, Ben Letham, Maximilian Balandat, Eytan Bakshy</span><br><span class="pub-meta">NeurIPS 2024</span></li>
+                <li class="publication"><strong><a href="https://proceedings.mlr.press/v267/lin25a.html" class="pub-title">Scalable Gaussian Processes with Latent Kronecker Structure</a></strong><br><span class="pub-authors">Jihao Andreas Lin, <strong class="author-self">Sebastian Ament</strong>, Maximilian Balandat, David Eriksson, José Miguel Hernández-Lobato, Eytan Bakshy</span><br><span class="pub-meta">ICML 2025 &middot; mentored intern project</span></li>
+                <li class="publication"><strong><a href="https://arxiv.org/abs/2609.01431" class="pub-title">Efficiently Estimating Optimal Hyperparameter Scaling Laws through Power-Law Entropy Search</a></strong><br><span class="pub-authors">Zhiliang Chen, <strong class="author-self">Sebastian Ament</strong>, David Eriksson, Maximilian Balandat, Eytan Bakshy, Jihao Andreas Lin</span><br><span class="pub-meta">NeurIPS 2026 AXIOM Workshop</span></li>
+                <li class="publication"><strong><a href="https://arxiv.org/abs/2602.12082" class="pub-title">Empirical Gaussian Processes</a></strong><br><span class="pub-authors">Jihao Andreas Lin<sup class="author-eq">*</sup>, <strong class="author-self">Sebastian Ament</strong><sup class="author-eq">*</sup>, Louis C. Tiao, David Eriksson, Maximilian Balandat, Eytan Bakshy</span><br><span class="pub-meta">ICML 2026 &middot; <span class="pub-equal-note">* equal contribution</span></span></li>
+            </ul>
+            <div id="all-publications">
             <div id="citation-chart-wrapper" class="citation-chart-wrapper" style="display:none">
                 <div class="citation-chart-header">
                     <p class="citation-summary" id="citation-summary"></p>
@@ -385,6 +405,28 @@
                 <li class="publication"><strong><a href="https://openreview.net/forum?id=AgXix7hTsb">Estimating Optimal Hyperparameter Scaling Laws Efficiently through Power-Law Entropy Search</a></strong><br><span class="pub-authors">Zhiliang Chen, <strong class="author-self">Sebastian Ament</strong>, David Eriksson, Maximilian Balandat, Eytan Bakshy, Jihao Andreas Lin</span><br><span class="pub-meta">N/A &mdash; AXIOM: Foundations of Efficient Deep Learning &middot; 0 citations</span></li>
                 <!-- /PUBLICATIONS_SEO -->
             </ul>
+            </div>
+        </section>
+        <section id="talks-software" class="fade-in">
+            <h2>Open Source &amp; Talks</h2>
+            <div class="compact-columns">
+                <div>
+                    <h3>Open source</h3>
+                    <ul class="compact-list">
+                        <li>BoTorch: #5 of 134 contributors (<a href="https://github.com/meta-pytorch/botorch/commits?author=SebastianAment">106 commits</a>), including the LogEI acquisition functions, robust Gaussian processes via Relevance Pursuit (<a href="https://botorch.org/docs/tutorials/relevance_pursuit_robust_regression">tutorial</a>), and empirical Gaussian processes.</li>
+                        <li>Ax (<a href="https://github.com/meta/Ax/commits?author=SebastianAment">74 commits</a>), GPyTorch, and LinearOperator (structured linear algebra for Gaussian processes).</li>
+                        <li>Julia: 11 registered packages, including <a href="https://github.com/SebastianAment/CompressedSensing.jl">CompressedSensing.jl</a> (sparse regression and feature selection) and <a href="https://github.com/SebastianAment/CovarianceFunctions.jl">CovarianceFunctions.jl</a> (structured kernel matrices); merged contributions to the <a href="https://github.com/JuliaLang/julia/pull/42910">Julia language</a> and <a href="https://github.com/FluxML/Zygote.jl/pull/1185">Zygote.jl</a>.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Talks</h3>
+                    <ul class="compact-list">
+                        <li>LogEI: <a href="https://gp-seminar-series.github.io/seminars/sebastian-ament">BDU Seminar 2025</a> (invited), INFORMS 2024 (invited), <a href="https://neurips.cc/virtual/2023/poster/72985">NeurIPS 2023</a> (spotlight).</li>
+                        <li>Sustainable concrete: <a href="https://peter-i-frazier.github.io/cafe-workshop-website">CAFE Workshop 2025</a>, Cornell Tech (invited).</li>
+                        <li>Sparse and structured methods: ICML <a href="https://icml.cc/virtual/2022/spotlight/18414">2022</a> and <a href="https://icml.cc/virtual/2021/spotlight/9954">2021</a>; <a href="https://www.youtube.com/watch?v=VJjVYxBsT0Y">JuliaCon 2021</a>.</li>
+                    </ul>
+                </div>
+            </div>
         </section>
     </main>
     <footer class="fade-in">
@@ -1188,6 +1230,33 @@
         document.querySelectorAll('.sort-controls .sort-btn').forEach(btn => {
             btn.addEventListener('click', () => updatePublications(btn.dataset.sort));
         });
+
+        // Publications: "Selected" (the résumé's selection, kept by hand) by default; "All" shows the
+        // auto-updated list with its chart, search and sort. Without JS both lists show (html.js unset).
+        (function setupPublicationViews() {
+            const section = document.getElementById('publications');
+            const buttons = document.querySelectorAll('#pub-view-toggle .sort-btn');
+            const list = document.getElementById('publication-list');
+            const count = document.getElementById('pub-all-count');
+            function updateCount() {
+                const n = list.querySelectorAll('.publication').length;
+                count.textContent = n ? ` (${n})` : '';
+            }
+            new MutationObserver(updateCount).observe(list, { childList: true });
+            updateCount();
+            buttons.forEach(btn => btn.addEventListener('click', () => {
+                const all = btn.dataset.view === 'all';
+                section.classList.toggle('pubs-all', all);
+                buttons.forEach(b => {
+                    const on = b === btn;
+                    b.classList.toggle('active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                // The chart was laid out while hidden: refresh its edge fades now that it has a width.
+                const scroller = document.getElementById('citation-chart-scroll');
+                if (all && scroller) scroller.dispatchEvent(new Event('scroll'));
+            }));
+        })();
 
         // Source toggle handlers
         document.querySelectorAll('#source-toggle .sort-btn').forEach(btn => {
