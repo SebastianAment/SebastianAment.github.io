@@ -1392,6 +1392,21 @@ html:not(.js) #pub-view-toggle {
     display: none;
 }
 
+/* A thin vertical rule sets "Show" apart from "Sort by". When the controls wrap (narrow screens) and "Show" starts a
+   new line, the rule and its spacing are dropped and it takes its own row (class "wrapped", set by the script). */
+#pub-view-toggle {
+    margin-left: 0.75em;
+    padding-left: 1.25em;
+    border-left: 1px solid rgba(127, 127, 127, 0.6);
+}
+
+#pub-view-toggle.wrapped {
+    flex-basis: 100%;  /* its own row, so it never sits beside "Sort by" without the rule */
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+}
+
 /* Open source & talks: two compact lists side by side, stacked on narrow screens. */
 #talks-software h2 {
     padding-bottom: 0.5em;
