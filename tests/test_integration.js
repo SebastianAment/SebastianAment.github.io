@@ -332,7 +332,26 @@ assert.ok(/<button type="button" class="sort-btn active" data-view="selected" ar
     'Selected is the default view (active, aria-pressed)');
 assert.ok(/data-view="all" aria-pressed="false">All<span id="pub-all-count"><\/span>/.test(sortControls), 'All (N) button');
 assert.ok(/let currentView = 'selected';/.test(indexHtml), 'Script default view is Selected');
-assert.ok(/role="group" aria-label="Publications shown"/.test(sortControls), 'Toggle is a labelled group');
+assert.ok(/role="group" aria-label="Publications shown" hidden>/.test(sortControls),
+    'Toggle is a labelled group, hidden in the markup until live data loads (else "Selected" mislabels the static full list)');
+assert.ok(/hidePubNotice\(\);\s*\n\s*if \(viewToggle\) viewToggle\.hidden = false;/.test(indexHtml),
+    'The toggle is shown once live data has loaded');
+assert.ok(/No selected publications match that filter\. Choose “All”/.test(indexHtml),
+    'Empty search in Selected points to All');
+
+// Print: every paper, whatever the view (printing is a CV path), then the view is restored.
+assert.ok(/addEventListener\('beforeprint'[\s\S]{0,200}currentView = 'all';\s*\n\s*updatePublications/.test(indexHtml),
+    'Before printing, switch to All');
+assert.ok(/addEventListener\('afterprint'[\s\S]{0,200}currentView = viewBeforePrint;/.test(indexHtml),
+    'After printing, restore the view');
+
+// The static list (no-JS visitors, search engines, before data loads) must include every hand-added paper.
+const seoList = indexHtml.match(/<!-- PUBLICATIONS_SEO -->[\s\S]*?<!-- \/PUBLICATIONS_SEO -->/)[0];
+for (const m of JSON.parse(fs.readFileSync(path.join(root, 'manual_publications.json'), 'utf8'))) {
+    assert.ok(seoList.includes(escapeHtmlForTest(m.title)),
+        `Static list lacks "${m.title.slice(0, 40)}…": run python update_publications.py --render-html`);
+}
+function escapeHtmlForTest(s) { return chartExports.escapeHtml(s); }
 assert.ok(!/'\.sort-controls \.sort-btn'/.test(indexHtml),
     'Sort handlers must target .sort-btn[data-sort] only, or the view buttons trigger sorting');
 assert.ok(/html:not\(\.js\) #pub-view-toggle,\s*#pub-view-toggle\[hidden\]\s*\{[^}]*display:\s*none/.test(stylesCss),
@@ -349,8 +368,15 @@ assert.ok(/#pub-view-toggle\s*\{[^}]*margin-left:\s*0\.75em[^}]*padding-left:\s*
     'Rule between "Sort by" and "Show": 0.75em + 1.25em around a 1px line (viewToggleFits assumes these)');
 assert.ok(/#pub-view-toggle\.wrapped\s*\{[^}]*flex-basis:\s*100%[^}]*border-left:\s*0/.test(stylesCss),
     'Wrapped: own row, no rule');
-assert.ok(/viewToggleFits\(\{/.test(indexHtml) && /'ResizeObserver' in window/.test(indexHtml),
+assert.ok(/viewToggleFits\(\{/.test(indexHtml) && /'ResizeObserver' in window\) \{/.test(indexHtml),
     'Wrap decision goes through viewToggleFits, with a fallback when ResizeObserver is missing');
+assert.ok(/ro\.observe\(toggle\.lastElementChild\)/.test(indexHtml),
+    'Re-check the wrap when the toggle changes size (shown, count inserted, font swapped)');
+assert.ok(/searchSlack/.test(indexHtml), 'Measure "Sort by" with the search box at its min-width (no hysteresis)');
+const ciYml = fs.readFileSync(path.join(root, '.github/workflows/update-publications.yml'), 'utf8');
+assert.ok(/pytest -q tests\/test_publication_render\.py/.test(ciYml) &&
+          ciYml.indexOf('test_publication_render') < ciYml.indexOf('Commit and push if changed'),
+    'The weekly data update must check the data (Selected papers exist) before pushing');
 
 // VALLEY is listed until the sources index it, with its badge.
 const manual = JSON.parse(fs.readFileSync(path.join(root, 'manual_publications.json'), 'utf8'));

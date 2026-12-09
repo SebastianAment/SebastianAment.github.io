@@ -53,6 +53,19 @@ def test_repo_manual_publications_merge_once_and_dedupe_by_title():
     assert [p["title"] for p in merged].count(first["title"]) == 1
 
 
+@pytest.mark.parametrize("variant", [
+    lambda t: t + ".",                       # trailing period
+    lambda t: t.replace(":", " -"),          # different punctuation
+    # (Hyphen -> space gives another key, on the page too: paperKey drops punctuation without a space.)
+    lambda t: t + ", 2026",                  # trailing year
+])
+def test_repo_manual_publications_dedupe_by_paper_key(variant):
+    first = update_publications.load_manual_publications()[0]
+    indexed = dict(first, title=variant(first["title"]), citationCount=3)
+    merged = _merge_manual_and_sort([indexed])
+    assert len(merged) == 1 and merged[0]["citationCount"] == 3, "the source's record wins; no manual duplicate"
+
+
 class TestNormalizeTitle:
     def test_basic(self):
         assert _normalize_title("Hello World") == "hello world"

@@ -328,7 +328,8 @@ function viewToggleFits({ sortRight, gap, contentWidth, fontPx, controlsRight })
  * publication list looks as in About and in the paper. The text still reads "VALLEY".
  */
 function algoNamesHTML(html) {
-    return String(html).replace(/\bVALLEY\b/g,
+    // "Valley:" too: Google Scholar sometimes recases titles.
+    return String(html).replace(/\bVALLEY\b|\bValley(?=:)/g,
         '<span class="algo-name">V<span class="algo-sc">ALLEY</span></span>');
 }
 

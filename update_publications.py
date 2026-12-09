@@ -288,9 +288,11 @@ def _merge_manual_and_sort(publications):
     manual = load_manual_publications()
     if manual:
         print(f"  Merging {len(manual)} manual publications.")
-        existing = {p["title"].strip().lower() for p in publications}
+        # Same key as the page's dedupe (case, punctuation, trailing year), so a source's
+        # slightly different spelling of the title does not list the paper twice.
+        existing = {_paper_key(p["title"]) for p in publications}
         for m in manual:
-            if m["title"].strip().lower() not in existing:
+            if _paper_key(m["title"]) not in existing:
                 publications.append(m)
     publications.sort(key=lambda p: (-(p["year"] or 0), -p["citationCount"]))
     return publications

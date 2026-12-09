@@ -429,8 +429,10 @@ console.log("All JS tests passed ✓");
     const html = algoNamesHTML(escapeHtml(pubs[1].title));
     assert.ok(html.startsWith('<span class="algo-name">V<span class="algo-sc">ALLEY</span></span>:'));
     assert.strictEqual(html.replace(/<[^>]+>/g, ''), pubs[1].title);
-    assert.strictEqual(algoNamesHTML('valley &lt;VALLEYS&gt;'), 'valley &lt;VALLEYS&gt;',
-        'Only the whole word VALLEY is styled');
+    assert.strictEqual(algoNamesHTML('valley &lt;VALLEYS&gt; Valley floor'), 'valley &lt;VALLEYS&gt; Valley floor',
+        'Only the whole word VALLEY (or "Valley:" as a title head) is styled');
+    assert.strictEqual(algoNamesHTML('Valley: Saddle-Free').replace(/<[^>]+>/g, ''), 'VALLEY: Saddle-Free',
+        'A recased "Valley:" from a source still shows as VALLEY in small caps');
 
     // Separator rule: beside "Sort by" only when toggle + rule fit; same inputs, same answer.
     const base = { sortRight: 400, gap: 7, contentWidth: 190, fontPx: 14 };

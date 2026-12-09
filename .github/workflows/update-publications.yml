@@ -19,6 +19,10 @@ jobs:
         with:
           python-version: '3.11'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Install dependencies
         run: pip install -r requirements.txt
 
@@ -28,6 +32,13 @@ jobs:
           python update_publications.py --render-html
         env:
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
+
+      # The bot's pushes do not trigger tests.yml; check here that every "Selected" paper still exists in the data
+      # (a retitled paper would silently drop out of Selected) and that the rendered page is intact.
+      - name: Check publication data and page
+        run: |
+          pytest -q tests/test_publication_render.py
+          node tests/test_integration.js
 
       - name: Commit and push if changed
         run: |
