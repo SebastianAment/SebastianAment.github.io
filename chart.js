@@ -262,11 +262,44 @@ function formatAuthors(authors, title) {
  */
 const PUBLICATION_BADGES = {
     'unexpected_improvements_to_expected_improvement_for_bayesian': 'NeurIPS 2023 Spotlight',
+    'valley_saddlefree_quasinewton_search_for_gravitationalwave_d': 'Learn2Design 2026 First Place',
 };
 
 /** Badge text for a paper title, or '' when it has none. */
 function badgeFor(title) {
     return PUBLICATION_BADGES[paperKey(title || '')] || '';
+}
+
+/**
+ * "Selected" publications: the résumé's selection (CV/Sebastian_Ament_Resume.tex), keyed by paperKey(). The
+ * Selected/All switch filters the live list by it. Change it together with the résumé. Each key must exist in both
+ * data sources (tests/test_publication_render.py checks), so a renamed record shows up as a failing test.
+ */
+const SELECTED_PUBLICATIONS = new Set([
+    'unexpected_improvements_to_expected_improvement_for_bayesian',
+    'autonomous_materials_synthesis_via_hierarchical_active_learn',
+    'sustainable_concrete_via_bayesian_optimization',
+    'scalable_firstorder_bayesian_optimization_via_structured_aut',
+    'sparse_bayesian_learning_via_stepwise_regression',
+    'robust_gaussian_processes_via_relevance_pursuit',
+    'scalable_gaussian_processes_with_latent_kronecker_structure',
+    'efficiently_estimating_optimal_hyperparameter_scaling_laws_t',
+    'empirical_gaussian_processes',
+    'valley_saddlefree_quasinewton_search_for_gravitationalwave_d',
+]);
+
+/** Is this paper in the résumé's selection? */
+function isSelectedPublication(title) {
+    return SELECTED_PUBLICATIONS.has(paperKey(title || ''));
+}
+
+/**
+ * Wrap algorithm names in already-escaped HTML for the small-caps style (.algo-name in styles.css), so VALLEY in the
+ * publication list looks as in About and in the paper. The text still reads "VALLEY".
+ */
+function algoNamesHTML(html) {
+    return String(html).replace(/\bVALLEY\b/g,
+        '<span class="algo-name">V<span class="algo-sc">ALLEY</span></span>');
 }
 
 /**
@@ -343,6 +376,7 @@ if (typeof module !== 'undefined') {
     module.exports = {
         paperKey, computeProjection, urlLabel, reconcileToTotal, buildBarModel,
         escapeHtml, isSelfAuthor, formatAuthors, PUBLICATION_BADGES, badgeFor,
+        SELECTED_PUBLICATIONS, isSelectedPublication, algoNamesHTML,
         isNoisePublication, dedupePublications,
         EQUAL_CONTRIBUTION, equalContributionCount,
         YT_NOT_PLAYING_STATES, YT_RETRY_MAX_ATTEMPTS, YT_RETRY_WINDOW_MS, shouldRetryVideoPlay,

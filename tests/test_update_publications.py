@@ -25,6 +25,32 @@ from update_publications import (
     extract_paper_id,
 )
 import update_publications
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _no_repo_manual_publications(monkeypatch, request):
+    """Unit tests use their own inputs: keep the repository's manual_publications.json (real entries such as a
+    just-posted report not yet indexed) out of them, except in the test that checks that file itself."""
+    if request.node.name.startswith("test_repo_manual"):
+        return
+    monkeypatch.setattr(update_publications, "load_manual_publications", lambda: [])
+
+
+def test_repo_manual_publications_merge_once_and_dedupe_by_title():
+    manual = update_publications.load_manual_publications()
+    assert manual, "manual_publications.json is expected to hold at least one entry"
+    for m in manual:
+        assert {"title", "year", "venue", "citationCount", "url", "authors"} <= set(m)
+    first = manual[0]
+    # Already present under a differently-cased title (as when the source indexes it): no duplicate.
+    indexed = dict(first, title=first["title"].lower(), citationCount=3)
+    merged = _merge_manual_and_sort([indexed])
+    assert [p["title"] for p in merged].count(first["title"]) == 0
+    assert len([p for p in merged if p["title"].lower() == first["title"].lower()]) == 1
+    # Not yet indexed: added exactly once.
+    merged = _merge_manual_and_sort([])
+    assert [p["title"] for p in merged].count(first["title"]) == 1
 
 
 class TestNormalizeTitle:

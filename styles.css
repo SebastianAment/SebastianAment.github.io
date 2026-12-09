@@ -1387,30 +1387,9 @@ a.pub-title:hover {
     }
 }
 
-/* Publications: Selected / All switch. Only with JS (html.js); without JS both lists show. */
-.pub-view-toggle {
+/* Publications: Selected / All filter. Only with JS (html.js); without JS the full list shows. */
+html:not(.js) #pub-view-toggle {
     display: none;
-    gap: 0.25em;
-    margin: 0.25em 0 0.5em;
-}
-
-html.js .pub-view-toggle {
-    display: flex;
-}
-
-html.js #publications:not(.pubs-all) #all-publications,
-html.js #publications.pubs-all #selected-publications {
-    display: none;
-}
-
-#all-publications {
-    margin-top: 1em;
-}
-
-@media print {
-    .pub-view-toggle {
-        display: none !important;
-    }
 }
 
 /* Open source & talks: two compact lists side by side, stacked on narrow screens. */
@@ -1451,6 +1430,6 @@ html.js #publications.pubs-all #selected-publications {
 /* Algorithm names: VALLEY in small caps, as in the tech report (\textsc{Valley}); same method as the résumé's \Val.
    Montserrat has no small caps, so they are emulated: full-size V, then ALLEY at 78% size, made heavier to offset the
    thinner strokes of shrunken letters (weights measured to match the stroke of normal capitals: 400 -> 480, bold 700
-   -> 830), and the font's V-A kern restored by setupAlgoNames() in index.html (browsers do not kern across sizes). */
+   -> 830), and the font's V-A kern restored by applyAlgoNames() in index.html (browsers do not kern across sizes). */
 .algo-sc{font-size:.78em;font-weight:480;margin-left:var(--va-kern,0)}
 strong .algo-sc,b .algo-sc{font-weight:830}

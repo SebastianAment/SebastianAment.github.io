@@ -284,6 +284,24 @@ def test_badge_maps_match_between_python_and_js():
     )
 
 
+# ── Selected publications (the résumé's selection, a filter on the live list) ──
+
+@pytest.mark.parametrize("path", ["media/publications_scholar.json", "media/publications.json"])
+def test_every_selected_publication_exists_in_the_data(path):
+    """A renamed or missing record would silently drop a paper from "Selected"; fail loudly instead."""
+    selected = set(json.loads(_node("JSON.stringify([...c.SELECTED_PUBLICATIONS])")))
+    with open(os.path.join(ROOT, path)) as fh:
+        keys = {up._paper_key(p["title"]) for p in json.load(fh)}
+    assert selected - keys == set(), f"Selected papers missing from {path}: {sorted(selected - keys)}"
+
+
+def test_algo_names_are_wrapped_for_small_caps_and_still_read_valley():
+    html = _node("c.algoNamesHTML('VALLEY: Saddle-Free Search')")
+    assert html.startswith('<span class="algo-name">V<span class="algo-sc">ALLEY</span></span>:')
+    assert re.sub(r"<[^>]+>", "", html) == "VALLEY: Saddle-Free Search"
+    assert _node("c.algoNamesHTML('Valleys of the loss')") == "Valleys of the loss"
+
+
 @pytest.mark.parametrize("title", [
     "Data from: something",
     "Paper: Supplementary Materials",

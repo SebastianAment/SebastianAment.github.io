@@ -959,6 +959,7 @@ def _infill_missing_citations():
 # Curated, independently verifiable recognitions only, keyed by _paper_key().
 PUBLICATION_BADGES = {
     "unexpected_improvements_to_expected_improvement_for_bayesian": "NeurIPS 2023 Spotlight",
+    "valley_saddlefree_quasinewton_search_for_gravitationalwave_d": "Learn2Design 2026 First Place",
 }
 
 _NOISE_PATTERNS = (
