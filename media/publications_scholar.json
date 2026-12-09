@@ -244,7 +244,7 @@
     "title": "Ax: A platform for adaptive experimentation",
     "year": 2025,
     "venue": "AutoML 2025 ABCD Track",
-    "citationCount": 81,
+    "citationCount": 82,
     "url": "https://openreview.net/forum?noteId=uBnplA82aW",
     "authors": [
       "Miles Olson",
@@ -275,7 +275,7 @@
     "title": "Probabilistic phase labeling and lattice refinement for autonomous materials research",
     "year": 2025,
     "venue": "npj Computational Materials",
-    "citationCount": 13,
+    "citationCount": 14,
     "url": "https://www.nature.com/articles/s41524-025-01627-0",
     "authors": [
       "Ming-Chiang Chang",
@@ -378,7 +378,7 @@
     "title": "Unexpected improvements to expected improvement for bayesian optimization",
     "year": 2023,
     "venue": "Advances in neural information processing systems",
-    "citationCount": 463,
+    "citationCount": 469,
     "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/419f72cbd568ad62183f8132a3605a2a-Abstract-Conference.html",
     "authors": [
       "Sebastian Ament",
@@ -486,7 +486,7 @@
     "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
     "year": 2021,
     "venue": "Science Advances",
-    "citationCount": 134,
+    "citationCount": 135,
     "url": "https://www.science.org/doi/abs/10.1126/sciadv.abg4930",
     "authors": [
       "Sebastian Ament",

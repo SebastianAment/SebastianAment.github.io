@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-07T22:38:06.616331+00:00",
+  "fetched_at": "2026-12-09T06:19:59.577392+00:00",
   "aggregate": {
     "2017": 2,
     "2018": 4,
@@ -10,8 +10,8 @@
     "2023": 82,
     "2024": 84,
     "2025": 138,
-    "2026": 265,
-    "2027": 8
+    "2026": 267,
+    "2027": 7
   },
   "papers": {
     "autonomous_materials_exploration_by_integrating_automated_ph": {
@@ -61,10 +61,10 @@
     },
     "unexpected_improvements_to_expected_improvement_for_bayesian": {
       "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
-      "citationCount": 337,
+      "citationCount": 340,
       "citations_by_year": {
-        "2027": 4,
-        "2026": 96
+        "2027": 3,
+        "2026": 97
       }
     },
     "bayesian_optimization_over_highdimensional_combinatorial_spa": {
@@ -339,10 +339,10 @@
     },
     "ax_a_platform_for_adaptive_experimentation": {
       "title": "Ax: A Platform for Adaptive Experimentation",
-      "citationCount": 53,
+      "citationCount": 54,
       "citations_by_year": {
         "2027": 1,
-        "2026": 38,
+        "2026": 39,
         "2025": 11,
         "2024": 1
       }

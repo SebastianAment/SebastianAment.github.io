@@ -1,7 +1,7 @@
 {
-  "fetched_at": "2026-12-06T11:18:30.786204+00:00",
+  "fetched_at": "2026-12-09T07:12:29.520095+00:00",
   "source": "google_scholar",
-  "citedby": 1340,
+  "citedby": 1349,
   "aggregate": {
     "2018": 4,
     "2019": 5,
@@ -10,8 +10,8 @@
     "2022": 96,
     "2023": 100,
     "2024": 168,
-    "2025": 347,
-    "2026": 544
+    "2025": 346,
+    "2026": 554
   },
   "aggregate_source": "author_chart",
   "papers": {
@@ -343,42 +343,22 @@
     }
   },
   "coherence": {
-    "citedby": 1340,
-    "sum_aggregate": 1324,
-    "sum_paper_counts": 1324,
+    "citedby": 1349,
+    "sum_aggregate": 1333,
+    "sum_paper_counts": 1333,
     "gap_total_minus_aggregate": 16,
     "issues": [
       {
-        "severity": "WARN",
-        "message": "chart-vs-total gap moved by -14 since last run (prev gap=30, now=16). New citations may be missing from recent-year bars; see if Scholar is logged in."
+        "severity": "INFO",
+        "message": "citedby: 1340 -> 1349 (+9)"
       },
       {
         "severity": "INFO",
-        "message": "citedby: 1256 -> 1340 (+84)"
+        "message": "  2025: 347 -> 346 (-1)"
       },
       {
         "severity": "INFO",
-        "message": "  2017: 2 -> 0 (-2)"
-      },
-      {
-        "severity": "INFO",
-        "message": "  2021: 40 -> 41 (+1)"
-      },
-      {
-        "severity": "INFO",
-        "message": "  2022: 95 -> 96 (+1)"
-      },
-      {
-        "severity": "INFO",
-        "message": "  2024: 166 -> 168 (+2)"
-      },
-      {
-        "severity": "INFO",
-        "message": "  2025: 339 -> 347 (+8)"
-      },
-      {
-        "severity": "INFO",
-        "message": "  2026: 456 -> 544 (+88)"
+        "message": "  2026: 544 -> 554 (+10)"
       }
     ]
   }
