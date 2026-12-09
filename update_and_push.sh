@@ -52,7 +52,10 @@ py update_publications.py
 
 log ""
 log "==> Updating publications from Google Scholar..."
-py update_publications.py --source scholar
+# Scholar scraping is fragile; if it fails, still commit the Semantic Scholar update.
+if ! py update_publications.py --source scholar; then
+    log "WARNING: Google Scholar update failed; continuing with the other changes."
+fi
 
 if git diff --quiet media/; then
     log ""

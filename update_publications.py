@@ -261,6 +261,8 @@ def fetch_citation_history(publications):
 # Google Scholar source (via `scholarly` library)
 # ---------------------------------------------------------------------------
 SCHOLAR_AUTHOR_ID = "1vkpStcAAAAJ"
+# Stop requesting per-paper pages if this many fail before any succeeds.
+BLOCKED_AFTER_N_FAILURES = 3
 
 
 def _normalize_title(title):
@@ -729,20 +731,43 @@ def fetch_from_google_scholar(proxy_mode="auto"):
     # Direct connection: a small delay is enough. With a proxy: be more cautious.
     fill_delay = 2.0 if proxy_mode in ("free", "scraperapi") else 0.5
 
-    for i, pub_stub in enumerate(pubs):
-        # Progress log (decoupled from throttling).
-        if i > 0 and i % 5 == 0:
-            print(f"    {i}/{len(pubs)} done...")
-        if i > 0:
-            time.sleep(fill_delay)
+    # Google sometimes answers every per-paper detail page with a JavaScript
+    # "Verifying..." check that scholarly can't pass (and that we must not try
+    # to get around). If the first few fills all fail, assume that is what is
+    # happening: stop requesting detail pages and use the profile-list stubs
+    # (title, year, citation count) plus the cached details instead.
+    blocked = False
+    n_filled = 0
 
-        try:
-            pub_filled = scholarly.fill(pub_stub)
-        except Exception as e:
-            stub_title = pub_stub.get("bib", {}).get("title", f"index {i}")
-            print(f"    Warning: could not fill \"{stub_title[:60]}\": {e}")
+    for i, pub_stub in enumerate(pubs):
+        if blocked:
             failed.append((i, pub_stub))
             pub_filled = pub_stub
+        else:
+            # Progress log (decoupled from throttling).
+            if i > 0 and i % 5 == 0:
+                print(f"    {i}/{len(pubs)} done...")
+            if i > 0:
+                time.sleep(fill_delay)
+
+            try:
+                pub_filled = scholarly.fill(pub_stub)
+                n_filled += 1
+            except Exception as e:
+                stub_title = pub_stub.get("bib", {}).get("title", f"index {i}")
+                print(f"    Warning: could not fill \"{stub_title[:60]}\": {e}")
+                failed.append((i, pub_stub))
+                pub_filled = pub_stub
+                if n_filled == 0 and len(failed) >= BLOCKED_AFTER_N_FAILURES:
+                    blocked = True
+                    print(
+                        f"  The first {len(failed)} paper pages all failed: Google Scholar "
+                        "is likely blocking per-paper pages."
+                    )
+                    print(
+                        "  Skipping the remaining detail pages; using profile counts "
+                        "and previously cached details."
+                    )
 
         pub, key, citation = _process_filled_pub(pub_filled)
         raw_publications.append(pub)
@@ -756,11 +781,12 @@ def fetch_from_google_scholar(proxy_mode="auto"):
                 author,
             )
 
-    # Retry failures once with longer waits + proxy fallback if not already on it.
-    if failed:
+    # Retry sporadic failures once with longer waits. Skip this when the detail
+    # pages are blocked outright: retrying only repeats the block. Don't switch
+    # to free proxies here either: they can't pass the check, and a dead one
+    # can hang the run in its TLS handshake.
+    if failed and not blocked:
         print(f"  Retrying {len(failed)} papers that failed on first pass...")
-        if proxy_mode == "direct":
-            _enable_free_proxy_fallback()
         # title -> pub mapping so the post-retry update is O(1) per paper.
         pubs_by_title = {p["title"]: p for p in raw_publications}
         still_failed = []
