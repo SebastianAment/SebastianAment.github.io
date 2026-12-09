@@ -294,6 +294,36 @@ function isSelectedPublication(title) {
 }
 
 /**
+ * The publications shown for a view, search query and sort order. Pure, so the
+ * Selected/All filter is unit-tested (tests/test_chart.js).
+ *   view:  'selected' (the résumé's papers, SELECTED_PUBLICATIONS) or 'all'
+ *   query: whitespace-separated terms, all of which must occur (case-insensitive)
+ *          in title, authors, venue or year — within the chosen view
+ *   sort:  'citations' (most cited first) or 'year' (newest first, then citations)
+ */
+function selectPublications(pubs, { view = 'all', query = '', sort = 'citations' } = {}) {
+    const terms = String(query).toLowerCase().split(/\s+/).filter(t => t);
+    const shown = (pubs || []).filter(pub => {
+        if (view === 'selected' && !isSelectedPublication(pub.title)) return false;
+        const text = [pub.title, (pub.authors || []).join(' '), pub.venue, String(pub.year)]
+            .join(' ').toLowerCase();
+        return terms.every(term => text.includes(term));
+    });
+    return shown.sort((a, b) => {
+        if (sort === 'citations') return (b.citationCount || 0) - (a.citationCount || 0);
+        return (b.year || 0) - (a.year || 0) || (b.citationCount || 0) - (a.citationCount || 0);
+    });
+}
+
+/**
+ * Does the "Show" toggle, with its separator rule (0.75em margin + 1.25em padding + 1px), fit beside "Sort by"?
+ * Inputs are widths that do not depend on the toggle's own "wrapped" class, so the decision cannot oscillate.
+ */
+function viewToggleFits({ sortRight, gap, contentWidth, fontPx, controlsRight }) {
+    return sortRight + gap + contentWidth + 2 * fontPx + 1 <= controlsRight + 0.5;
+}
+
+/**
  * Wrap algorithm names in already-escaped HTML for the small-caps style (.algo-name in styles.css), so VALLEY in the
  * publication list looks as in About and in the paper. The text still reads "VALLEY".
  */
@@ -376,7 +406,7 @@ if (typeof module !== 'undefined') {
     module.exports = {
         paperKey, computeProjection, urlLabel, reconcileToTotal, buildBarModel,
         escapeHtml, isSelfAuthor, formatAuthors, PUBLICATION_BADGES, badgeFor,
-        SELECTED_PUBLICATIONS, isSelectedPublication, algoNamesHTML,
+        SELECTED_PUBLICATIONS, isSelectedPublication, algoNamesHTML, selectPublications, viewToggleFits,
         isNoisePublication, dedupePublications,
         EQUAL_CONTRIBUTION, equalContributionCount,
         YT_NOT_PLAYING_STATES, YT_RETRY_MAX_ATTEMPTS, YT_RETRY_WINDOW_MS, shouldRetryVideoPlay,

@@ -26,6 +26,7 @@ const REQUIRED_CHART_API = [
     'paperKey', 'urlLabel', 'buildBarModel',
     'escapeHtml', 'formatAuthors', 'badgeFor', 'isNoisePublication',
     'dedupePublications', 'equalContributionCount',
+    'selectPublications', 'algoNamesHTML', 'viewToggleFits',
 ];
 
 // Strip HTML comments so a mention in a comment doesn't count as a real call.
@@ -286,6 +287,86 @@ assert.ok(/localStorage\.getItem\('theme'\)/.test(notFound),
 // Every local asset the 404 references must actually exist.
 for (const rel of [...notFound.matchAll(/(?:href|src)="\/([^"?#]+)(?:\?[^"]*)?"/g)].map(m => m[1])) {
     assert.ok(fs.existsSync(path.join(root, rel)), `404 references missing asset: ${rel}`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Decisions of 9 Dec 2026 (site-refresh). Each guard names the decision it keeps.
+// ─────────────────────────────────────────────────────────────────────────────
+const llmsTxt = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
+const aboutHtml = indexHtml.match(/<div class="about-text">([\s\S]*?)<\/div>/)[1];
+
+// Page title.
+assert.ok(/<title>Sebastian Ament · Research Scientist, Optimization and Machine Learning<\/title>/.test(indexHtml),
+    'Page title must be "Sebastian Ament · Research Scientist, Optimization and Machine Learning"');
+
+// Learn2Design wording: "placed first of 110 teams", linked to the leaderboard; never "won"/"winner" on the site.
+assert.ok(/placed\s+<a href="https:\/\/github\.com\/artificial-scientist-lab\/Learn2Design-2026#round-4-leaderboard">first of 110 teams<\/a>\s+in the Learn2Design NeurIPS 2026 competition/.test(aboutHtml),
+    'About: "placed [first of 110 teams] in the Learn2Design NeurIPS 2026 competition", link on the rank');
+for (const [name, text] of [['index.html', indexHtml.replace(/<!-- PUBLICATIONS_SEO -->[\s\S]*?<!-- \/PUBLICATIONS_SEO -->/, '')], ['llms.txt', llmsTxt]]) {
+    assert.ok(!/\bwon\b[^.]{0,80}Learn2Design|Learn2Design[^.]{0,40}\bwinner\b|\bwinner\b[^.]{0,40}Learn2Design/i.test(text),
+        `${name}: say "first of 110 teams", not "won"/"winner" (Sebastian's preference)`);
+}
+assert.ok(/placed first of 110 teams in Learn2Design/.test(llmsTxt), 'llms.txt: "placed first of 110 teams in Learn2Design"');
+
+// VALLEY: named, linked to the arXiv abstract page (not the PDF), in emulated small caps.
+const VALLEY_SC = '<span class="algo-name">V<span class="algo-sc">ALLEY</span></span>';
+assert.ok(aboutHtml.includes(`<a href="https://arxiv.org/abs/2612.12932">${VALLEY_SC}</a>`),
+    'About: VALLEY links to the arXiv abstract page and uses the small-caps markup');
+assert.ok(!/arxiv\.org\/pdf\/2612\.12932/.test(indexHtml), 'Link the abstract page, not the PDF');
+assert.ok(/VALLEY[\s\S]{0,400}arxiv\.org\/abs\/2612\.12932/.test(llmsTxt), 'llms.txt names VALLEY and links the report');
+assert.ok(/renderPublications\(sorted\);\s*\n\s*applyAlgoNames\(\);/.test(indexHtml),
+    'The V-A kern must be re-measured after every list render');
+assert.ok(/document\.fonts \? document\.fonts\.ready : Promise\.resolve\(\)\)\.then\(applyAlgoNames\)/.test(indexHtml),
+    'The V-A kern must be measured once fonts have loaded');
+assert.ok(/\.algo-sc\s*\{[^}]*font-size:\s*\.78em[^}]*font-weight:\s*480[^}]*margin-left:\s*var\(--va-kern,\s*0\)/.test(stylesCss),
+    '.algo-sc: 78% size, weight 480 (stroke matched to capitals), V-A kern from --va-kern');
+assert.ok(/strong \.algo-sc[^{]*\{[^}]*font-weight:\s*830/.test(stylesCss), 'Bold titles: small letters at weight 830');
+
+// Publications: chart always visible; "Show: Selected / All" is a filter beside "Sort by", default Selected.
+assert.ok(!/id="selected-publications"|id="all-publications"/.test(indexHtml),
+    'No separate static Selected list or hidden "all" wrapper: Selected is a filter on the live list');
+const sortControls = indexHtml.match(/<div class="sort-controls">([\s\S]*?)\n            <\/div>/)[1];
+assert.ok(sortControls.indexOf('data-sort="year"') < sortControls.indexOf('id="pub-view-toggle"'),
+    '"Show" comes after "Sort by" in the controls row');
+assert.ok(/<button type="button" class="sort-btn active" data-view="selected" aria-pressed="true">Selected<\/button>/.test(sortControls),
+    'Selected is the default view (active, aria-pressed)');
+assert.ok(/data-view="all" aria-pressed="false">All<span id="pub-all-count"><\/span>/.test(sortControls), 'All (N) button');
+assert.ok(/let currentView = 'selected';/.test(indexHtml), 'Script default view is Selected');
+assert.ok(/role="group" aria-label="Publications shown"/.test(sortControls), 'Toggle is a labelled group');
+assert.ok(!/'\.sort-controls \.sort-btn'/.test(indexHtml),
+    'Sort handlers must target .sort-btn[data-sort] only, or the view buttons trigger sorting');
+assert.ok(/html:not\(\.js\) #pub-view-toggle,\s*#pub-view-toggle\[hidden\]\s*\{[^}]*display:\s*none/.test(stylesCss),
+    'Without JS, or when live data failed, the toggle is hidden (the static full list shows)');
+const updFn = indexHtml.match(/function updatePublications\(by\)[\s\S]*?\n        \}/)[0];
+assert.ok(/if \(!publications\.length\) \{[\s\S]*?viewToggle\.hidden = true;[\s\S]*?return;/.test(updFn),
+    'If live data never loaded, hide the Selected/All switch: it would mislabel the static full list');
+const chartWrapIdx = indexHtml.indexOf('id="citation-chart-wrapper"');
+assert.ok(chartWrapIdx > -1 && chartWrapIdx < indexHtml.indexOf('class="sort-controls"'),
+    'The citation chart sits above the controls');
+
+// Separator: thin vertical rule between "Sort by" and "Show"; dropped (own row) when wrapped.
+assert.ok(/#pub-view-toggle\s*\{[^}]*margin-left:\s*0\.75em[^}]*padding-left:\s*1\.25em[^}]*border-left:\s*1px solid/.test(stylesCss),
+    'Rule between "Sort by" and "Show": 0.75em + 1.25em around a 1px line (viewToggleFits assumes these)');
+assert.ok(/#pub-view-toggle\.wrapped\s*\{[^}]*flex-basis:\s*100%[^}]*border-left:\s*0/.test(stylesCss),
+    'Wrapped: own row, no rule');
+assert.ok(/viewToggleFits\(\{/.test(indexHtml) && /'ResizeObserver' in window/.test(indexHtml),
+    'Wrap decision goes through viewToggleFits, with a fallback when ResizeObserver is missing');
+
+// VALLEY is listed until the sources index it, with its badge.
+const manual = JSON.parse(fs.readFileSync(path.join(root, 'manual_publications.json'), 'utf8'));
+assert.ok(manual.some(p => p.title.startsWith('VALLEY:') && p.arxiv === 'https://arxiv.org/abs/2612.12932'),
+    'manual_publications.json keeps the VALLEY report');
+for (const f of ['media/publications_scholar.json', 'media/publications.json']) {
+    const data = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
+    const n = data.filter(p => chartExports.paperKey(p.title) === chartExports.paperKey(manual[0].title)).length;
+    assert.ok(n >= 1, `${f}: the VALLEY report must be listed`);
+}
+
+// Open Source & Talks section.
+const talks = indexHtml.match(/<section id="talks-software"[\s\S]*?<\/section>/);
+assert.ok(talks, 'Open Source & Talks section must exist');
+for (const needle of ['BoTorch', 'Ax', 'GPyTorch', 'CompressedSensing.jl', 'Talks', 'LogEI', 'JuliaCon']) {
+    assert.ok(talks[0].includes(needle), `Open Source & Talks should mention ${needle}`);
 }
 
 console.log('All integration tests passed ✓');

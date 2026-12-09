@@ -16,7 +16,7 @@
     <link rel="preload" href="media/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Cache-busting: bump ?v= whenever styles.css / chart.js / gp-background.js
          change, so returning visitors never run a stale copy against new markup. -->
-    <link rel="stylesheet" href="styles.css?v=14">
+    <link rel="stylesheet" href="styles.css?v=15">
     <link rel="preload" href="media/la_square.jpg" as="image">
     <meta name="theme-color" content="#f8f8f8">
     <script>
@@ -48,7 +48,7 @@
         // can never leave the page permanently blank. Set here (head, pre-body)
         // so there is no flash of visible-then-hidden content.
         document.documentElement.classList.add('js-anim');
-        // Publications: the Selected/All switch only exists when JS runs; without JS both lists show.
+        // "js" class: elements that only work with JS (the Selected/All filter) are hidden without it.
         document.documentElement.classList.add('js');
     </script>
     <link rel="author" href="llms.txt">
@@ -419,7 +419,7 @@
     <footer class="fade-in">
         <p>&copy; 2026 Sebastian Ament</p>
     </footer>
-    <script src="chart.js?v=5"></script>
+    <script src="chart.js?v=6"></script>
     <script src="gp-background.js?v=3"></script>
     <script>
         // Click-to-play videos. Nothing is requested from YouTube until the
@@ -765,22 +765,19 @@
             // <li> list (written by update_publications.py) in place rather than
             // replacing it with nothing. Without this guard a flaky connection
             // or a renamed JSON blanks the entire Publications section.
+            const viewToggle = document.getElementById('pub-view-toggle');
             if (!publications.length) {
                 showPubNotice();
+                // The static full list stays; a "Selected" switch would mislabel it.
+                if (viewToggle) viewToggle.hidden = true;
                 return;
             }
             hidePubNotice();
-            const query = (document.getElementById('pub-search').value || '').toLowerCase();
-            const terms = query.split(/\s+/).filter(t => t);
-            const filtered = publications.filter(pub => {
-                if (currentView === 'selected' && !isSelectedPublication(pub.title)) return false;
-                const text = [pub.title, pub.authors.join(' '), pub.venue, String(pub.year)]
-                    .join(' ').toLowerCase();
-                return terms.every(term => text.includes(term));
-            });
-            const sorted = [...filtered].sort((a, b) => {
-                if (by === 'citations') return (b.citationCount || 0) - (a.citationCount || 0);
-                return (b.year || 0) - (a.year || 0) || (b.citationCount || 0) - (a.citationCount || 0);
+            if (viewToggle) viewToggle.hidden = false;
+            const sorted = selectPublications(publications, {
+                view: currentView,
+                query: document.getElementById('pub-search').value || '',
+                sort: by,
             });
             renderPublications(sorted);
             applyAlgoNames();
@@ -1223,8 +1220,6 @@
             btn.addEventListener('click', () => updatePublications(btn.dataset.sort));
         });
 
-        // Publications: "Selected" (the résumé's selection, kept by hand) by default; "All" shows the
-        // auto-updated list with its chart, search and sort. Without JS both lists show (html.js unset).
         // Algorithm names (VALLEY): restore the font's V-A kern, which browsers drop between the full-size V and the
         // smaller ALLEY (see .algo-name in styles.css). Measured for the element's own font once fonts have loaded.
         const algoCtx = document.createElement('canvas').getContext('2d');
@@ -1246,16 +1241,18 @@
             const sortGroup = document.querySelector('.sort-controls .sort-group');
             const controls = toggle.parentElement;
             const update = () => {
-                const t = getComputedStyle(toggle);
                 const kids = toggle.children;  // "Show:", Selected, All: their extent does not depend on the class
-                const content = kids[kids.length - 1].getBoundingClientRect().right - kids[0].getBoundingClientRect().left;
-                const full = content + 2 * parseFloat(t.fontSize) + 1;  // + 0.75em margin, 1.25em padding, 1px rule
-                const gap = parseFloat(getComputedStyle(controls).columnGap) || 0;
-                const fits = sortGroup.getBoundingClientRect().right + gap + full
-                    <= controls.getBoundingClientRect().right + 0.5;
+                const fits = viewToggleFits({
+                    sortRight: sortGroup.getBoundingClientRect().right,
+                    gap: parseFloat(getComputedStyle(controls).columnGap) || 0,
+                    contentWidth: kids[kids.length - 1].getBoundingClientRect().right - kids[0].getBoundingClientRect().left,
+                    fontPx: parseFloat(getComputedStyle(toggle).fontSize),
+                    controlsRight: controls.getBoundingClientRect().right,
+                });
                 toggle.classList.toggle('wrapped', !fits);
             };
-            new ResizeObserver(update).observe(controls);
+            if ('ResizeObserver' in window) new ResizeObserver(update).observe(controls);
+            else window.addEventListener('resize', update);
             update();
         })();
         document.querySelectorAll('#pub-view-toggle .sort-btn').forEach(btn => {

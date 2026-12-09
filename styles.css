@@ -1388,7 +1388,8 @@ a.pub-title:hover {
 }
 
 /* Publications: Selected / All filter. Only with JS (html.js); without JS the full list shows. */
-html:not(.js) #pub-view-toggle {
+html:not(.js) #pub-view-toggle,
+#pub-view-toggle[hidden] {  /* [hidden]: live data failed, the static full list shows */
     display: none;
 }
 

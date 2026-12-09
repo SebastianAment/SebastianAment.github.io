@@ -389,3 +389,53 @@ assert.strictEqual(urlLabel(''), '');
 assert.strictEqual(urlLabel(null), '');
 
 console.log("All JS tests passed ✓");
+
+// ── Selected / All filter (decided 9 Dec 2026) ──────────────────────────────
+// "Selected" is the résumé's selection, applied as a filter on the live list;
+// search and sort work within the chosen view.
+{
+    const { SELECTED_PUBLICATIONS, isSelectedPublication, selectPublications,
+            algoNamesHTML, viewToggleFits, PUBLICATION_BADGES } = require('../chart.js');
+    const pubs = [
+        { title: 'Unexpected Improvements to Expected Improvement for Bayesian Optimization', authors: ['Sebastian Ament'], venue: 'NeurIPS', year: 2023, citationCount: 400 },
+        { title: 'VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design', authors: ['Sebastian Ament'], venue: 'arXiv', year: 2026, citationCount: 0 },
+        { title: 'Empirical Gaussian Processes', authors: ['J. Lin', 'Sebastian Ament'], venue: 'ICML', year: 2026, citationCount: 1 },
+        { title: 'The fast kernel transform', authors: ['J. Ryan', 'Sebastian Ament'], venue: 'AISTATS', year: 2022, citationCount: 30 },
+    ];
+    assert.strictEqual(SELECTED_PUBLICATIONS.size, 10, 'The résumé selects 10 papers; change both together');
+    assert.ok(isSelectedPublication('unexpected improvements to expected improvement for bayesian optimization, 2023'),
+        'Selection matches through paperKey (case, punctuation, trailing year)');
+    assert.ok(!isSelectedPublication('The fast kernel transform'));
+
+    const titles = r => r.map(p => p.title.slice(0, 12));
+    assert.deepStrictEqual(titles(selectPublications(pubs, { view: 'selected' })),
+        ['Unexpected I', 'Empirical Ga', 'VALLEY: Sadd'], 'Selected: only selected papers, most cited first');
+    assert.strictEqual(selectPublications(pubs, { view: 'all' }).length, 4, 'All shows everything');
+    assert.deepStrictEqual(titles(selectPublications(pubs, { view: 'selected', sort: 'year' })),
+        ['Empirical Ga', 'VALLEY: Sadd', 'Unexpected I'], 'Year sort: newest first, then citations');
+    assert.deepStrictEqual(titles(selectPublications(pubs, { view: 'selected', query: 'gaussian' })),
+        ['Empirical Ga'], 'Search applies within the selected view');
+    assert.deepStrictEqual(titles(selectPublications(pubs, { view: 'all', query: 'kernel 2022' })),
+        ['The fast ker'], 'All terms must match (title, year)');
+    assert.strictEqual(selectPublications(pubs, { view: 'selected', query: 'kernel' }).length, 0,
+        'A non-selected paper never appears in Selected, even when searched');
+    assert.strictEqual(selectPublications(pubs).length, 4, 'Defaults: all, no query');
+    const input = pubs.map(p => p.title);
+    selectPublications(pubs, { view: 'all', sort: 'year' });
+    assert.deepStrictEqual(pubs.map(p => p.title), input, 'Must not reorder the caller\'s array');
+
+    // VALLEY: badge and small caps (text must still read "VALLEY")
+    assert.strictEqual(PUBLICATION_BADGES[paperKey(pubs[1].title)], 'Learn2Design 2026 First Place');
+    const html = algoNamesHTML(escapeHtml(pubs[1].title));
+    assert.ok(html.startsWith('<span class="algo-name">V<span class="algo-sc">ALLEY</span></span>:'));
+    assert.strictEqual(html.replace(/<[^>]+>/g, ''), pubs[1].title);
+    assert.strictEqual(algoNamesHTML('valley &lt;VALLEYS&gt;'), 'valley &lt;VALLEYS&gt;',
+        'Only the whole word VALLEY is styled');
+
+    // Separator rule: beside "Sort by" only when toggle + rule fit; same inputs, same answer.
+    const base = { sortRight: 400, gap: 7, contentWidth: 190, fontPx: 14 };
+    assert.ok(viewToggleFits({ ...base, controlsRight: 864 }));
+    assert.ok(!viewToggleFits({ ...base, controlsRight: 600 }), 'Rule (2em + 1px) counts toward the width');
+    assert.ok(viewToggleFits({ ...base, controlsRight: 400 + 7 + 190 + 28 + 1 }), 'Exact fit counts as fitting');
+}
+
