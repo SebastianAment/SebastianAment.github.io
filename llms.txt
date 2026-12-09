@@ -4,10 +4,10 @@
 Sebastian Ament is a research scientist and technical leader in numerical optimization,
 Bayesian optimization, and machine learning who develops state-of-the-art methods
 (NeurIPS, ICML) and deploys them at scale. Since leaving Meta in September 2026, he has been
-working as an independent scientist on a new general-purpose optimizer for
+working as an independent scientist on VALLEY, a new general-purpose optimizer for
 high-dimensional, constrained problems, including the stiff, ill-conditioned ones common in
 science and engineering. It won Learn2Design, a NeurIPS 2026 competition with 110 teams on
-designing gravitational-wave detectors.
+designing gravitational-wave detectors. Technical report: https://arxiv.org/abs/2612.12932.
 
 ## Experience
 Meta, New York: Research Scientist (Jul 2022–Jan 2024), Senior Research Scientist

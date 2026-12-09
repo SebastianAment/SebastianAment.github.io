@@ -16,7 +16,7 @@
     <link rel="preload" href="media/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Cache-busting: bump ?v= whenever styles.css / chart.js / gp-background.js
          change, so returning visitors never run a stale copy against new markup. -->
-    <link rel="stylesheet" href="styles.css?v=11">
+    <link rel="stylesheet" href="styles.css?v=12">
     <link rel="preload" href="media/la_square.jpg" as="image">
     <meta name="theme-color" content="#f8f8f8">
     <script>
@@ -175,7 +175,7 @@
                     <p>
                         I am a research scientist and technical leader in numerical optimization, Bayesian optimization, and machine learning,
                         developing state-of-the-art methods (NeurIPS, ICML) and deploying them at scale.
-                        Recently, I designed a new general-purpose numerical optimizer that won
+                        Recently, I designed <a href="https://arxiv.org/abs/2612.12932"><span class="algo-name">V<span class="algo-sc">ALLEY</span></span></a>, a new general-purpose numerical optimizer that won
                         the Learn2Design NeurIPS 2026 competition
                         (<a href="https://github.com/artificial-scientist-lab/Learn2Design-2026#round-4-leaderboard">first of 110 teams</a>).
                     </p>
@@ -328,6 +328,7 @@
                 <li class="publication"><strong><a href="https://proceedings.mlr.press/v267/lin25a.html" class="pub-title">Scalable Gaussian Processes with Latent Kronecker Structure</a></strong><br><span class="pub-authors">Jihao Andreas Lin, <strong class="author-self">Sebastian Ament</strong>, Maximilian Balandat, David Eriksson, José Miguel Hernández-Lobato, Eytan Bakshy</span><br><span class="pub-meta">ICML 2025 &middot; mentored intern project</span></li>
                 <li class="publication"><strong><a href="https://arxiv.org/abs/2609.01431" class="pub-title">Efficiently Estimating Optimal Hyperparameter Scaling Laws through Power-Law Entropy Search</a></strong><br><span class="pub-authors">Zhiliang Chen, <strong class="author-self">Sebastian Ament</strong>, David Eriksson, Maximilian Balandat, Eytan Bakshy, Jihao Andreas Lin</span><br><span class="pub-meta">NeurIPS 2026 AXIOM Workshop</span></li>
                 <li class="publication"><strong><a href="https://arxiv.org/abs/2602.12082" class="pub-title">Empirical Gaussian Processes</a></strong><br><span class="pub-authors">Jihao Andreas Lin<sup class="author-eq">*</sup>, <strong class="author-self">Sebastian Ament</strong><sup class="author-eq">*</sup>, Louis C. Tiao, David Eriksson, Maximilian Balandat, Eytan Bakshy</span><br><span class="pub-meta">ICML 2026 &middot; <span class="pub-equal-note">* equal contribution</span></span></li>
+                <li class="publication"><strong><a href="https://arxiv.org/abs/2612.12932" class="pub-title"><span class="algo-name">V<span class="algo-sc">ALLEY</span></span>: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design</a></strong><br><span class="pub-authors"><strong class="author-self">Sebastian Ament</strong></span><br><span class="pub-meta">Learn2Design 2026 &middot; first place</span></li>
             </ul>
             <div id="all-publications">
             <div id="citation-chart-wrapper" class="citation-chart-wrapper" style="display:none">
@@ -1233,6 +1234,19 @@
 
         // Publications: "Selected" (the résumé's selection, kept by hand) by default; "All" shows the
         // auto-updated list with its chart, search and sort. Without JS both lists show (html.js unset).
+        // Algorithm names (VALLEY): restore the font's V-A kern, which browsers drop between the full-size V and the
+        // smaller ALLEY (see .algo-name in styles.css). Measured for the element's own font once fonts have loaded.
+        (function setupAlgoNames() {
+            const ctx = document.createElement('canvas').getContext('2d');
+            const apply = () => document.querySelectorAll('.algo-name').forEach(el => {
+                const s = getComputedStyle(el);
+                ctx.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+                const kern = ctx.measureText('VA').width - ctx.measureText('V').width - ctx.measureText('A').width;
+                el.style.setProperty('--va-kern', kern.toFixed(2) + 'px');
+            });
+            (document.fonts ? document.fonts.ready : Promise.resolve()).then(apply);
+        })();
+
         (function setupPublicationViews() {
             const section = document.getElementById('publications');
             const buttons = document.querySelectorAll('#pub-view-toggle .sort-btn');

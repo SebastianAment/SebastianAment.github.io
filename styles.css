@@ -1447,3 +1447,10 @@ html.js #publications.pubs-all #selected-publications {
         grid-template-columns: 1fr;
     }
 }
+
+/* Algorithm names: VALLEY in small caps, as in the tech report (\textsc{Valley}); same method as the résumé's \Val.
+   Montserrat has no small caps, so they are emulated: full-size V, then ALLEY at 78% size, made heavier to offset the
+   thinner strokes of shrunken letters (weights measured to match the stroke of normal capitals: 400 -> 480, bold 700
+   -> 830), and the font's V-A kern restored by setupAlgoNames() in index.html (browsers do not kern across sizes). */
+.algo-sc{font-size:.78em;font-weight:480;margin-left:var(--va-kern,0)}
+strong .algo-sc,b .algo-sc{font-weight:830}
