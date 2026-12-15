@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-09T06:19:59.577392+00:00",
+  "fetched_at": "2026-12-15T06:21:44.645948+00:00",
   "aggregate": {
     "2017": 2,
     "2018": 4,
@@ -9,8 +9,8 @@
     "2022": 65,
     "2023": 82,
     "2024": 84,
-    "2025": 138,
-    "2026": 267,
+    "2025": 139,
+    "2026": 269,
     "2027": 7
   },
   "papers": {
@@ -28,16 +28,16 @@
     },
     "boxcrete_a_bayesian_optimization_opensource_ai_model_for_con": {
       "title": "BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization",
-      "citationCount": 1,
+      "citationCount": 2,
       "citations_by_year": {
-        "2026": 1
+        "2026": 2
       }
     },
     "scalable_gaussian_processes_with_latent_kronecker_structure": {
       "title": "Scalable Gaussian Processes with Latent Kronecker Structure",
-      "citationCount": 10,
+      "citationCount": 11,
       "citations_by_year": {
-        "2026": 5,
+        "2026": 6,
         "2025": 4,
         "2024": 1
       }
@@ -90,10 +90,10 @@
     },
     "sustainable_concrete_via_bayesian_optimization": {
       "title": "Sustainable Concrete via Bayesian Optimization",
-      "citationCount": 10,
+      "citationCount": 11,
       "citations_by_year": {
         "2026": 3,
-        "2025": 4,
+        "2025": 5,
         "2024": 1,
         "2023": 1
       }
@@ -150,7 +150,7 @@
     },
     "automating_crystalstructure_phase_mapping_by_combining_deep_": {
       "title": "Automating crystal-structure phase mapping by combining deep learning with constraint reasoning",
-      "citationCount": 78,
+      "citationCount": 79,
       "citations_by_year": {
         "2026": 15,
         "2025": 16,

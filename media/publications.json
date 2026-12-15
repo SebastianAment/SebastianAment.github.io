@@ -19,6 +19,23 @@
     "bibtex": "@Inproceedings{Chen2026EfficientlyEO,\n author = {Zhi-Liang Chen and Sebastian E. Ament and David Eriksson and Maximilian Balandat and K. Low and E. Bakshy and J. Lin},\n booktitle = {arXiv.org},\n title = {Efficiently Estimating Optimal Hyperparameter Scaling Laws through Power-Law Entropy Search},\n year = {2026}\n}\n"
   },
   {
+    "title": "BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization",
+    "year": 2026,
+    "venue": "arXiv.org",
+    "citationCount": 2,
+    "url": "https://www.semanticscholar.org/paper/51bc342583fb48c3512cd3ce4d350eda4b3d6b90",
+    "authors": [
+      "Bayezid Baten",
+      "M. A. Iqbal",
+      "Sebastian E. Ament",
+      "J. Kusuma",
+      "Nishant Garg"
+    ],
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2603.21525",
+    "bibtex": "@Inproceedings{Baten2026BOxCreteAB,\n author = {Bayezid Baten and M. A. Iqbal and Sebastian E. Ament and J. Kusuma and Nishant Garg},\n booktitle = {arXiv.org},\n title = {BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization},\n year = {2026}\n}\n"
+  },
+  {
     "title": "Empirical Gaussian Processes",
     "year": 2026,
     "venue": "arXiv.org",
@@ -35,23 +52,6 @@
     "pdf": "",
     "arxiv": "https://arxiv.org/abs/2602.12082",
     "bibtex": "@Inproceedings{Lin2026EmpiricalGP,\n author = {J. Lin and Sebastian E. Ament and Louis C. Tiao and David Eriksson and Maximilian Balandat and E. Bakshy},\n booktitle = {arXiv.org},\n title = {Empirical Gaussian Processes},\n year = {2026}\n}\n"
-  },
-  {
-    "title": "BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization",
-    "year": 2026,
-    "venue": "arXiv.org",
-    "citationCount": 1,
-    "url": "https://www.semanticscholar.org/paper/51bc342583fb48c3512cd3ce4d350eda4b3d6b90",
-    "authors": [
-      "Bayezid Baten",
-      "M. A. Iqbal",
-      "Sebastian E. Ament",
-      "J. Kusuma",
-      "Nishant Garg"
-    ],
-    "pdf": "",
-    "arxiv": "https://arxiv.org/abs/2603.21525",
-    "bibtex": "@Inproceedings{Baten2026BOxCreteAB,\n author = {Bayezid Baten and M. A. Iqbal and Sebastian E. Ament and J. Kusuma and Nishant Garg},\n booktitle = {arXiv.org},\n title = {BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization},\n year = {2026}\n}\n"
   },
   {
     "title": "Autonomous Materials Exploration by Integrating Automated Phase Identification and AI-Assisted Human Reasoning",
@@ -76,6 +76,19 @@
     "pdf": "",
     "arxiv": "https://arxiv.org/abs/2601.08185",
     "bibtex": "@Inproceedings{Chang2026AutonomousME,\n author = {Ming-Chiang Chang and Maximilian Amsler and Duncan R. Sutherland and Sebastian E. Ament and K. Gann and Lan Zhou and Louisa M. Smieska and A. Woll and John M. Gregoire and Carla P. Gomes and R. van Dover and Michael O. Thompson},\n booktitle = {arXiv.org},\n title = {Autonomous Materials Exploration by Integrating Automated Phase Identification and AI-Assisted Human Reasoning},\n year = {2026}\n}\n"
+  },
+  {
+    "title": "VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design",
+    "year": 2026,
+    "venue": "",
+    "citationCount": 0,
+    "url": "https://www.semanticscholar.org/paper/8018d140798bda02bba79c004c97f7bb3210c159",
+    "authors": [
+      "Sebastian E. Ament"
+    ],
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2612.12932",
+    "bibtex": "@Inproceedings{Ament2026VALLEYSQ,\n author = {Sebastian E. Ament},\n title = {VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design},\n year = {2026}\n}\n"
   },
   {
     "title": "Predictable Scaling: Efficient Model Exploration via Scaling-Law Prediction",
@@ -111,18 +124,6 @@
     "pdf": "",
     "arxiv": "https://arxiv.org/abs/2610.23453",
     "bibtex": "@Inproceedings{Wesanekar2026PredictableSE,\n author = {Aishwarya Wesanekar and Sheng-Tao Yang and Jia-Wei Zang and Flavio Sales Truzzi and Chen Chen and Nader Beigiparast and Sheng-Yuan Huang and Roshanak Zilouchian Moghaddam and Vitor Cid and Colin B. Clement and Vinayak Thapliyal and Sebastian E. Ament and Jihao Andreas Lin and Vincent A. Huang and Kai-Wen Han and Bo Jiang and Wen-Lin Chen and Chao Chen and Ashwin Kumar and Maximilian Balandat and David Eriksson and Yi-Fei Zhang and Pan Zhong},\n booktitle = {arXiv.org},\n title = {Predictable Scaling: Efficient Model Exploration via Scaling-Law Prediction},\n year = {2026}\n}\n"
-  },
-  {
-    "title": "VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design",
-    "year": 2026,
-    "venue": "arXiv preprint arXiv:2612.12932",
-    "citationCount": 0,
-    "url": "https://arxiv.org/abs/2612.12932",
-    "authors": [
-      "Sebastian Ament"
-    ],
-    "pdf": "",
-    "arxiv": "https://arxiv.org/abs/2612.12932"
   },
   {
     "title": "Ax: A Platform for Adaptive Experimentation",
@@ -212,7 +213,7 @@
     "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
     "year": 2023,
     "venue": "Neural Information Processing Systems",
-    "citationCount": 340,
+    "citationCount": 347,
     "url": "https://www.semanticscholar.org/paper/0a1bf4740dc9f02c292d5489c5097cc8da7f4368",
     "authors": [
       "Sebastian E. Ament",
@@ -289,7 +290,7 @@
     "title": "Sustainable Concrete via Bayesian Optimization",
     "year": 2023,
     "venue": "arXiv.org",
-    "citationCount": 10,
+    "citationCount": 11,
     "url": "https://www.semanticscholar.org/paper/c4b0030855475c49a26a489a6535882ea2a08d45",
     "authors": [
       "Sebastian E. Ament",
@@ -369,7 +370,7 @@
     "title": "Automating crystal-structure phase mapping by combining deep learning with constraint reasoning",
     "year": 2021,
     "venue": "Nature Machine Intelligence",
-    "citationCount": 78,
+    "citationCount": 79,
     "url": "https://www.semanticscholar.org/paper/fe76b663d4c920e019f184972dcf75a2d713005b",
     "authors": [
       "Di Chen",
@@ -451,7 +452,7 @@
     "title": "Deep Reasoning Networks for Unsupervised Pattern De-mixing with Constraint Reasoning",
     "year": 2020,
     "venue": "International Conference on Machine Learning",
-    "citationCount": 30,
+    "citationCount": 31,
     "url": "https://www.semanticscholar.org/paper/be16145043798a9189a454d4dd96b46df5717195",
     "authors": [
       "Di Chen",
