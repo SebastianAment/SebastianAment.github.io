@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-15T06:21:44.645948+00:00",
+  "fetched_at": "2026-12-15T10:29:54.819763+00:00",
   "aggregate": {
     "2017": 2,
     "2018": 4,
@@ -61,7 +61,7 @@
     },
     "unexpected_improvements_to_expected_improvement_for_bayesian": {
       "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
-      "citationCount": 340,
+      "citationCount": 347,
       "citations_by_year": {
         "2027": 3,
         "2026": 97
@@ -201,7 +201,7 @@
     },
     "deep_reasoning_networks_for_unsupervised_pattern_demixing_wi": {
       "title": "Deep Reasoning Networks for Unsupervised Pattern De-mixing with Constraint Reasoning",
-      "citationCount": 30,
+      "citationCount": 31,
       "citations_by_year": {
         "2026": 3,
         "2025": 4,
@@ -366,6 +366,11 @@
     },
     "predictable_scaling_efficient_model_exploration_via_scalingl": {
       "title": "Predictable Scaling: Efficient Model Exploration via Scaling-Law Prediction",
+      "citationCount": 0,
+      "citations_by_year": {}
+    },
+    "valley_saddlefree_quasinewton_search_for_gravitationalwave_d": {
+      "title": "VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design",
       "citationCount": 0,
       "citations_by_year": {}
     }

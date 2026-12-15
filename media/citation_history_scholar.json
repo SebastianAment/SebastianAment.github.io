@@ -1,7 +1,7 @@
 {
-  "fetched_at": "2026-12-09T07:12:29.520095+00:00",
+  "fetched_at": "2026-12-15T10:30:06.499615+00:00",
   "source": "google_scholar",
-  "citedby": 1349,
+  "citedby": 1368,
   "aggregate": {
     "2018": 4,
     "2019": 5,
@@ -10,8 +10,8 @@
     "2022": 96,
     "2023": 100,
     "2024": 168,
-    "2025": 346,
-    "2026": 554
+    "2025": 343,
+    "2026": 575
   },
   "aggregate_source": "author_chart",
   "papers": {
@@ -343,22 +343,22 @@
     }
   },
   "coherence": {
-    "citedby": 1349,
-    "sum_aggregate": 1333,
-    "sum_paper_counts": 1333,
-    "gap_total_minus_aggregate": 16,
+    "citedby": 1368,
+    "sum_aggregate": 1351,
+    "sum_paper_counts": 1352,
+    "gap_total_minus_aggregate": 17,
     "issues": [
       {
         "severity": "INFO",
-        "message": "citedby: 1340 -> 1349 (+9)"
+        "message": "citedby: 1349 -> 1368 (+19)"
       },
       {
         "severity": "INFO",
-        "message": "  2025: 347 -> 346 (-1)"
+        "message": "  2025: 346 -> 343 (-3)"
       },
       {
         "severity": "INFO",
-        "message": "  2026: 544 -> 554 (+10)"
+        "message": "  2026: 554 -> 575 (+21)"
       }
     ]
   }

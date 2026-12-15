@@ -3,7 +3,7 @@
     "title": "BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization",
     "year": 2026,
     "venue": "arXiv preprint arXiv:2603.21525",
-    "citationCount": 6,
+    "citationCount": 7,
     "url": "https://arxiv.org/abs/2603.21525",
     "authors": [
       "Bayezid Baten",
@@ -219,6 +219,18 @@
     "pdf": ""
   },
   {
+    "title": "VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design",
+    "year": 2026,
+    "venue": "arXiv preprint arXiv:2612.12932",
+    "citationCount": 0,
+    "url": "https://arxiv.org/abs/2612.12932",
+    "authors": [
+      "Sebastian Ament"
+    ],
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2612.12932"
+  },
+  {
     "title": "Autonomous Materials Exploration by Integrating Automated Phase Identification and AI-Assisted Human Reasoning",
     "year": 2026,
     "venue": "arXiv preprint arXiv:2601.08185",
@@ -241,22 +253,10 @@
     "pdf": ""
   },
   {
-    "title": "VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design",
-    "year": 2026,
-    "venue": "arXiv preprint arXiv:2612.12932",
-    "citationCount": 0,
-    "url": "https://arxiv.org/abs/2612.12932",
-    "authors": [
-      "Sebastian Ament"
-    ],
-    "pdf": "",
-    "arxiv": "https://arxiv.org/abs/2612.12932"
-  },
-  {
     "title": "Ax: A platform for adaptive experimentation",
     "year": 2025,
     "venue": "AutoML 2025 ABCD Track",
-    "citationCount": 82,
+    "citationCount": 87,
     "url": "https://openreview.net/forum?noteId=uBnplA82aW",
     "authors": [
       "Miles Olson",
@@ -306,7 +306,7 @@
     "title": "Scalable Gaussian processes with latent Kronecker structure",
     "year": 2025,
     "venue": "arXiv preprint arXiv:2506.06895",
-    "citationCount": 12,
+    "citationCount": 13,
     "url": "https://arxiv.org/abs/2506.06895",
     "authors": [
       "Jihao Andreas Lin",
@@ -390,7 +390,7 @@
     "title": "Unexpected improvements to expected improvement for bayesian optimization",
     "year": 2023,
     "venue": "Advances in neural information processing systems",
-    "citationCount": 469,
+    "citationCount": 477,
     "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/419f72cbd568ad62183f8132a3605a2a-Abstract-Conference.html",
     "authors": [
       "Sebastian Ament",
@@ -498,7 +498,7 @@
     "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
     "year": 2021,
     "venue": "Science Advances",
-    "citationCount": 135,
+    "citationCount": 136,
     "url": "https://www.science.org/doi/abs/10.1126/sciadv.abg4930",
     "authors": [
       "Sebastian Ament",
@@ -518,7 +518,7 @@
     "title": "Automating crystal-structure phase mapping by combining deep learning with constraint reasoning",
     "year": 2021,
     "venue": "Nature Machine Intelligence",
-    "citationCount": 108,
+    "citationCount": 109,
     "url": "https://www.nature.com/articles/s42256-021-00384-1",
     "authors": [
       "Di Chen",
@@ -596,7 +596,7 @@
     "title": "Deep reasoning networks for unsupervised pattern de-mixing with constraint reasoning",
     "year": 2020,
     "venue": "International Conference on Machine Learning",
-    "citationCount": 44,
+    "citationCount": 45,
     "url": "https://proceedings.mlr.press/v119/chen20a.html",
     "authors": [
       "Di Chen",
@@ -671,7 +671,7 @@
     "title": "Multi-component background learning automates signal detection for spectroscopic data",
     "year": 2019,
     "venue": "npj Computational Materials",
-    "citationCount": 35,
+    "citationCount": 36,
     "url": "https://www.nature.com/articles/s41524-019-0213-0",
     "authors": [
       "Sebastian E Ament",
