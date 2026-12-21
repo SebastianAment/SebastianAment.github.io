@@ -22,7 +22,7 @@
     "title": "BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization",
     "year": 2026,
     "venue": "arXiv.org",
-    "citationCount": 2,
+    "citationCount": 3,
     "url": "https://www.semanticscholar.org/paper/51bc342583fb48c3512cd3ce4d350eda4b3d6b90",
     "authors": [
       "Bayezid Baten",
@@ -39,7 +39,7 @@
     "title": "Empirical Gaussian Processes",
     "year": 2026,
     "venue": "arXiv.org",
-    "citationCount": 1,
+    "citationCount": 2,
     "url": "https://www.semanticscholar.org/paper/40cb134a931291e62b47695e87ae50a5853db1ac",
     "authors": [
       "J. Lin",
@@ -52,6 +52,19 @@
     "pdf": "",
     "arxiv": "https://arxiv.org/abs/2602.12082",
     "bibtex": "@Inproceedings{Lin2026EmpiricalGP,\n author = {J. Lin and Sebastian E. Ament and Louis C. Tiao and David Eriksson and Maximilian Balandat and E. Bakshy},\n booktitle = {arXiv.org},\n title = {Empirical Gaussian Processes},\n year = {2026}\n}\n"
+  },
+  {
+    "title": "VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design",
+    "year": 2026,
+    "venue": "",
+    "citationCount": 1,
+    "url": "https://www.semanticscholar.org/paper/8018d140798bda02bba79c004c97f7bb3210c159",
+    "authors": [
+      "Sebastian E. Ament"
+    ],
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2612.12932",
+    "bibtex": "@Inproceedings{Ament2026VALLEYSQ,\n author = {Sebastian E. Ament},\n title = {VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design},\n year = {2026}\n}\n"
   },
   {
     "title": "Autonomous Materials Exploration by Integrating Automated Phase Identification and AI-Assisted Human Reasoning",
@@ -76,19 +89,6 @@
     "pdf": "",
     "arxiv": "https://arxiv.org/abs/2601.08185",
     "bibtex": "@Inproceedings{Chang2026AutonomousME,\n author = {Ming-Chiang Chang and Maximilian Amsler and Duncan R. Sutherland and Sebastian E. Ament and K. Gann and Lan Zhou and Louisa M. Smieska and A. Woll and John M. Gregoire and Carla P. Gomes and R. van Dover and Michael O. Thompson},\n booktitle = {arXiv.org},\n title = {Autonomous Materials Exploration by Integrating Automated Phase Identification and AI-Assisted Human Reasoning},\n year = {2026}\n}\n"
-  },
-  {
-    "title": "VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design",
-    "year": 2026,
-    "venue": "",
-    "citationCount": 0,
-    "url": "https://www.semanticscholar.org/paper/8018d140798bda02bba79c004c97f7bb3210c159",
-    "authors": [
-      "Sebastian E. Ament"
-    ],
-    "pdf": "",
-    "arxiv": "https://arxiv.org/abs/2612.12932",
-    "bibtex": "@Inproceedings{Ament2026VALLEYSQ,\n author = {Sebastian E. Ament},\n title = {VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design},\n year = {2026}\n}\n"
   },
   {
     "title": "Predictable Scaling: Efficient Model Exploration via Scaling-Law Prediction",
@@ -129,7 +129,7 @@
     "title": "Ax: A Platform for Adaptive Experimentation",
     "year": 2025,
     "venue": "AutoML",
-    "citationCount": 54,
+    "citationCount": 56,
     "url": "https://www.semanticscholar.org/paper/a3af9cb9b758ac4931eb30e031698793eee9e56a",
     "authors": [
       "Miles Olson",
@@ -213,7 +213,7 @@
     "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
     "year": 2023,
     "venue": "Neural Information Processing Systems",
-    "citationCount": 347,
+    "citationCount": 363,
     "url": "https://www.semanticscholar.org/paper/0a1bf4740dc9f02c292d5489c5097cc8da7f4368",
     "authors": [
       "Sebastian E. Ament",
@@ -230,7 +230,7 @@
     "title": "Bayesian Optimization over High-Dimensional Combinatorial Spaces via Dictionary-based Embeddings",
     "year": 2023,
     "venue": "International Conference on Artificial Intelligence and Statistics",
-    "citationCount": 49,
+    "citationCount": 50,
     "url": "https://www.semanticscholar.org/paper/68500e037f95d21e2d169f81e696e1e0461546bb",
     "authors": [
       "Aryan Deshwal",
@@ -248,7 +248,7 @@
     "title": "Enhancing predictive capabilities in fusion burning plasmas through surrogate-based optimization in core transport solvers",
     "year": 2023,
     "venue": "Nuclear Fusion",
-    "citationCount": 35,
+    "citationCount": 36,
     "url": "https://www.semanticscholar.org/paper/a0a89c87b1e7550d3e7204bdf459ad0daea33d46",
     "authors": [
       "P. Rodriguez-Fernandez",
@@ -269,7 +269,7 @@
     "title": "Probabilistic phase labeling and lattice refinement for autonomous materials research",
     "year": 2023,
     "venue": "npj Computational Materials",
-    "citationCount": 15,
+    "citationCount": 17,
     "url": "https://www.semanticscholar.org/paper/b1896486477e753e9b51442c48f055083ce3e684",
     "authors": [
       "Ming-Chiang Chang",
@@ -348,7 +348,7 @@
     "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
     "year": 2021,
     "venue": "Science Advances",
-    "citationCount": 123,
+    "citationCount": 124,
     "url": "https://www.semanticscholar.org/paper/f97f4660ef463ab04d8d869ce5ab4206f5583b8f",
     "authors": [
       "Sebastian E. Ament",
@@ -370,7 +370,7 @@
     "title": "Automating crystal-structure phase mapping by combining deep learning with constraint reasoning",
     "year": 2021,
     "venue": "Nature Machine Intelligence",
-    "citationCount": 79,
+    "citationCount": 81,
     "url": "https://www.semanticscholar.org/paper/fe76b663d4c920e019f184972dcf75a2d713005b",
     "authors": [
       "Di Chen",
@@ -531,7 +531,7 @@
     "title": "Multi-component background learning automates signal detection for spectroscopic data",
     "year": 2019,
     "venue": "npj Computational Materials",
-    "citationCount": 30,
+    "citationCount": 31,
     "url": "https://www.semanticscholar.org/paper/5799bd23a83cc93bb45e80ea141196d77eec1223",
     "authors": [
       "Sebastian E. Ament",
