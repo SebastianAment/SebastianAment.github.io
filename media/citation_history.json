@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-21T18:45:00.246078+00:00",
+  "fetched_at": "2026-12-24T14:50:50.355782+00:00",
   "aggregate": {
     "2017": 2,
     "2018": 4,
@@ -10,8 +10,8 @@
     "2023": 82,
     "2024": 84,
     "2025": 138,
-    "2026": 281,
-    "2027": 9
+    "2026": 283,
+    "2027": 10
   },
   "papers": {
     "autonomous_materials_exploration_by_integrating_automated_ph": {
@@ -28,9 +28,9 @@
     },
     "boxcrete_a_bayesian_optimization_opensource_ai_model_for_con": {
       "title": "BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization",
-      "citationCount": 3,
+      "citationCount": 4,
       "citations_by_year": {
-        "2026": 3
+        "2026": 4
       }
     },
     "scalable_gaussian_processes_with_latent_kronecker_structure": {
@@ -61,7 +61,7 @@
     },
     "unexpected_improvements_to_expected_improvement_for_bayesian": {
       "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
-      "citationCount": 363,
+      "citationCount": 369,
       "citations_by_year": {
         "2027": 3,
         "2026": 97
@@ -100,11 +100,11 @@
     },
     "probabilistic_phase_labeling_and_lattice_refinement_for_auto": {
       "title": "Probabilistic phase labeling and lattice refinement for autonomous materials research",
-      "citationCount": 17,
+      "citationCount": 18,
       "citations_by_year": {
+        "2027": 3,
         "2026": 10,
-        "2025": 4,
-        "2027": 2
+        "2025": 4
       }
     },
     "scalable_firstorder_bayesian_optimization_via_structured_aut": {
@@ -371,9 +371,9 @@
     },
     "valley_saddlefree_quasinewton_search_for_gravitationalwave_d": {
       "title": "VALLEY: Saddle-Free Quasi-Newton Search for Gravitational-Wave Detector Design",
-      "citationCount": 1,
+      "citationCount": 2,
       "citations_by_year": {
-        "2026": 1
+        "2026": 2
       }
     }
   }
