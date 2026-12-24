@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-24T14:51:00.243522+00:00",
+  "fetched_at": "2026-12-24T15:36:15.204581+00:00",
   "source": "google_scholar",
   "citedby": 1400,
   "aggregate": {
@@ -17,29 +17,57 @@
   "papers": {
     "unexpected_improvements_to_expected_improvement_for_bayesian": {
       "title": "Unexpected improvements to expected improvement for bayesian optimization",
-      "citationCount": 418,
+      "citationCount": 495,
       "citations_by_year": {
         "2023": 2,
         "2024": 49,
         "2025": 152,
+        "2026": 269
+      },
+      "scholar_by_year": {
+        "2023": 2,
+        "2024": 49,
+        "2025": 152,
         "2026": 211
+      },
+      "openalex_by_year": {
+        "2026": 269,
+        "2025": 135,
+        "2024": 37,
+        "2023": 1
       }
     },
     "autonomous_materials_synthesis_via_hierarchical_active_learn": {
       "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
-      "citationCount": 132,
+      "citationCount": 138,
       "citations_by_year": {
         "2021": 2,
         "2022": 13,
         "2023": 23,
         "2024": 25,
         "2025": 26,
+        "2026": 49
+      },
+      "scholar_by_year": {
+        "2021": 2,
+        "2022": 13,
+        "2023": 23,
+        "2024": 25,
+        "2025": 26,
         "2026": 42
+      },
+      "openalex_by_year": {
+        "2026": 50,
+        "2025": 28,
+        "2024": 25,
+        "2023": 23,
+        "2022": 13,
+        "2021": 2
       }
     },
     "automating_crystalstructure_phase_mapping_by_combining_deep_": {
       "title": "Automating crystal-structure phase mapping by combining deep learning with constraint reasoning",
-      "citationCount": 104,
+      "citationCount": 109,
       "citations_by_year": {
         "2021": 2,
         "2022": 19,
@@ -47,33 +75,79 @@
         "2024": 15,
         "2025": 18,
         "2026": 25
+      },
+      "scholar_by_year": {
+        "2021": 2,
+        "2022": 19,
+        "2023": 25,
+        "2024": 15,
+        "2025": 18,
+        "2026": 25
+      },
+      "openalex_by_year": {
+        "2026": 21,
+        "2025": 16,
+        "2024": 15,
+        "2023": 19,
+        "2022": 14,
+        "2021": 1
       }
     },
     "ax_a_platform_for_adaptive_experimentation": {
       "title": "Ax: A platform for adaptive experimentation",
-      "citationCount": 71,
+      "citationCount": 88,
       "citations_by_year": {
         "2025": 15,
         "2026": 55
+      },
+      "scholar_by_year": {
+        "2025": 15,
+        "2026": 55
+      },
+      "openalex_by_year": {
+        "2026": 36,
+        "2025": 6
       }
     },
     "bayesian_optimization_over_highdimensional_combinatorial_spa": {
       "title": "Bayesian optimization over high-dimensional combinatorial spaces via dictionary-based embeddings",
-      "citationCount": 63,
+      "citationCount": 69,
       "citations_by_year": {
+        "2023": 6,
+        "2024": 11,
+        "2025": 24,
+        "2026": 22
+      },
+      "scholar_by_year": {
         "2023": 5,
         "2024": 11,
         "2025": 24,
         "2026": 22
+      },
+      "openalex_by_year": {
+        "2026": 19,
+        "2025": 21,
+        "2024": 7,
+        "2023": 6
       }
     },
     "enhancing_predictive_capabilities_in_fusion_burning_plasmas_": {
       "title": "Enhancing predictive capabilities in fusion burning plasmas through surrogate-based optimization in core transport solvers",
-      "citationCount": 53,
+      "citationCount": 54,
       "citations_by_year": {
+        "2024": 9,
+        "2025": 22,
+        "2026": 22
+      },
+      "scholar_by_year": {
         "2024": 7,
         "2025": 22,
         "2026": 22
+      },
+      "openalex_by_year": {
+        "2026": 22,
+        "2025": 18,
+        "2024": 9
       }
     },
     "crystal_a_multiagent_ai_system_for_automated_mapping_of_mate": {
@@ -87,25 +161,70 @@
         "2023": 7,
         "2024": 5,
         "2025": 5,
+        "2026": 7
+      },
+      "scholar_by_year": {
+        "2019": 1,
+        "2020": 4,
+        "2021": 5,
+        "2022": 10,
+        "2023": 7,
+        "2024": 5,
+        "2025": 5,
         "2026": 6
+      },
+      "openalex_by_year": {
+        "2026": 7,
+        "2025": 5,
+        "2024": 4,
+        "2023": 7,
+        "2022": 8,
+        "2021": 5,
+        "2020": 5,
+        "2019": 1
       }
     },
     "deep_reasoning_networks_for_unsupervised_pattern_demixing_wi": {
       "title": "Deep reasoning networks for unsupervised pattern de-mixing with constraint reasoning",
-      "citationCount": 41,
+      "citationCount": 45,
       "citations_by_year": {
+        "2021": 12,
+        "2022": 6,
+        "2023": 6,
+        "2024": 8,
+        "2025": 8,
+        "2026": 5
+      },
+      "scholar_by_year": {
         "2021": 12,
         "2022": 6,
         "2023": 6,
         "2024": 6,
         "2025": 8,
         "2026": 3
+      },
+      "openalex_by_year": {
+        "2026": 5,
+        "2025": 5,
+        "2024": 9,
+        "2023": 7,
+        "2022": 4,
+        "2021": 12
       }
     },
     "multicomponent_background_learning_automates_signal_detectio": {
       "title": "Multi-component background learning automates signal detection for spectroscopic data",
-      "citationCount": 35,
+      "citationCount": 36,
       "citations_by_year": {
+        "2020": 4,
+        "2021": 3,
+        "2022": 12,
+        "2023": 7,
+        "2024": 1,
+        "2025": 4,
+        "2026": 5
+      },
+      "scholar_by_year": {
         "2020": 4,
         "2021": 2,
         "2022": 12,
@@ -113,6 +232,15 @@
         "2024": 1,
         "2025": 4,
         "2026": 4
+      },
+      "openalex_by_year": {
+        "2026": 5,
+        "2025": 4,
+        "2024": 1,
+        "2023": 7,
+        "2022": 7,
+        "2021": 7,
+        "2020": 4
       }
     },
     "accurate_and_efficient_numerical_calculation_of_stable_densi": {
@@ -129,12 +257,47 @@
         "2024": 7,
         "2025": 4,
         "2026": 3
+      },
+      "scholar_by_year": {
+        "2017": 1,
+        "2018": 2,
+        "2019": 1,
+        "2020": 4,
+        "2021": 2,
+        "2022": 4,
+        "2023": 5,
+        "2024": 7,
+        "2025": 4,
+        "2026": 3
+      },
+      "openalex_by_year": {
+        "2026": 4,
+        "2025": 3,
+        "2024": 7,
+        "2023": 4,
+        "2022": 3,
+        "2021": 1,
+        "2020": 6,
+        "2018": 3,
+        "2017": 1
       }
     },
     "solving_the_stochastic_landaulifshitzgilbertslonczewski_equa": {
       "title": "Solving the stochastic Landau-Lifshitz-Gilbert-Slonczewski equation for monodomain nanomagnets: A survey and analysis of numerical techniques",
-      "citationCount": 29,
+      "citationCount": 30,
       "citations_by_year": {
+        "2017": 1,
+        "2018": 2,
+        "2019": 2,
+        "2020": 2,
+        "2021": 4,
+        "2022": 3,
+        "2023": 3,
+        "2024": 7,
+        "2025": 4,
+        "2026": 2
+      },
+      "scholar_by_year": {
         "2017": 1,
         "2018": 2,
         "2019": 2,
@@ -144,27 +307,66 @@
         "2023": 3,
         "2024": 6,
         "2025": 4
+      },
+      "openalex_by_year": {
+        "2026": 2,
+        "2025": 4,
+        "2024": 8,
+        "2023": 5,
+        "2022": 6,
+        "2021": 3,
+        "2020": 2,
+        "2018": 3,
+        "2017": 2,
+        "2012": 2
       }
     },
     "efficient_projection_algorithms_onto_the_weighted_1_ball": {
       "title": "Efficient projection algorithms onto the weighted \u21131 ball",
-      "citationCount": 27,
+      "citationCount": 28,
       "citations_by_year": {
+        "2021": 2,
+        "2022": 5,
+        "2023": 6,
+        "2024": 5,
+        "2025": 4,
+        "2026": 6
+      },
+      "scholar_by_year": {
         "2021": 2,
         "2022": 5,
         "2023": 5,
         "2024": 5,
         "2025": 4,
         "2026": 6
+      },
+      "openalex_by_year": {
+        "2026": 6,
+        "2025": 2,
+        "2024": 4,
+        "2023": 6,
+        "2022": 2,
+        "2021": 2
       }
     },
     "sustainable_concrete_via_bayesian_optimization": {
       "title": "Sustainable concrete via Bayesian optimization",
-      "citationCount": 20,
+      "citationCount": 22,
       "citations_by_year": {
         "2024": 3,
         "2025": 10,
+        "2026": 9
+      },
+      "scholar_by_year": {
+        "2024": 3,
+        "2025": 10,
         "2026": 7
+      },
+      "openalex_by_year": {
+        "2026": 11,
+        "2025": 15,
+        "2024": 4,
+        "2023": 1
       }
     },
     "scalable_firstorder_bayesian_optimization_via_structured_aut": {
@@ -176,6 +378,19 @@
         "2024": 5,
         "2025": 3,
         "2026": 5
+      },
+      "scholar_by_year": {
+        "2022": 1,
+        "2023": 6,
+        "2024": 5,
+        "2025": 3,
+        "2026": 5
+      },
+      "openalex_by_year": {
+        "2026": 3,
+        "2025": 6,
+        "2024": 3,
+        "2023": 3
       }
     },
     "sparse_bayesian_learning_via_stepwise_regression": {
@@ -187,14 +402,36 @@
         "2024": 7,
         "2025": 7,
         "2026": 2
+      },
+      "scholar_by_year": {
+        "2022": 3,
+        "2023": 1,
+        "2024": 7,
+        "2025": 7,
+        "2026": 2
+      },
+      "openalex_by_year": {
+        "2026": 3,
+        "2025": 7,
+        "2024": 4,
+        "2023": 1,
+        "2022": 2
       }
     },
     "robust_gaussian_processes_via_relevance_pursuit": {
       "title": "Robust Gaussian processes via relevance pursuit",
-      "citationCount": 18,
+      "citationCount": 20,
       "citations_by_year": {
         "2025": 6,
         "2026": 12
+      },
+      "scholar_by_year": {
+        "2025": 6,
+        "2026": 12
+      },
+      "openalex_by_year": {
+        "2026": 12,
+        "2025": 6
       }
     },
     "the_fast_kernel_transform": {
@@ -206,11 +443,24 @@
         "2024": 4,
         "2025": 6,
         "2026": 1
+      },
+      "scholar_by_year": {
+        "2022": 5,
+        "2023": 1,
+        "2024": 4,
+        "2025": 6,
+        "2026": 1
+      },
+      "openalex_by_year": {
+        "2025": 1,
+        "2024": 1,
+        "2023": 1,
+        "2022": 2
       }
     },
     "on_the_optimality_of_backward_regression_sparse_recovery_and": {
       "title": "On the optimality of backward regression: Sparse recovery and subset selection",
-      "citationCount": 14,
+      "citationCount": 15,
       "citations_by_year": {
         "2021": 1,
         "2022": 3,
@@ -218,14 +468,38 @@
         "2024": 5,
         "2025": 3,
         "2026": 1
+      },
+      "scholar_by_year": {
+        "2021": 1,
+        "2022": 3,
+        "2023": 1,
+        "2024": 5,
+        "2025": 3,
+        "2026": 1
+      },
+      "openalex_by_year": {
+        "2026": 1,
+        "2025": 1,
+        "2024": 5,
+        "2023": 1,
+        "2022": 3,
+        "2021": 1
       }
     },
     "scalable_gaussian_processes_with_latent_kronecker_structure": {
       "title": "Scalable Gaussian processes with latent Kronecker structure",
-      "citationCount": 12,
+      "citationCount": 13,
       "citations_by_year": {
+        "2025": 5,
+        "2026": 8
+      },
+      "scholar_by_year": {
         "2025": 4,
         "2026": 8
+      },
+      "openalex_by_year": {
+        "2026": 8,
+        "2025": 5
       }
     },
     "exponentiallymodified_gaussian_mixture_model_applications_in": {
@@ -239,6 +513,21 @@
         "2023": 1,
         "2024": 3,
         "2025": 1
+      },
+      "scholar_by_year": {
+        "2019": 1,
+        "2020": 0,
+        "2021": 1,
+        "2022": 5,
+        "2023": 1,
+        "2024": 3,
+        "2025": 1
+      },
+      "openalex_by_year": {
+        "2024": 1,
+        "2022": 2,
+        "2021": 2,
+        "2019": 1
       }
     },
     "scaling_gaussian_processes_for_learning_curve_prediction_via": {
@@ -247,6 +536,15 @@
       "citations_by_year": {
         "2025": 6,
         "2026": 4
+      },
+      "scholar_by_year": {
+        "2025": 6,
+        "2026": 4
+      },
+      "openalex_by_year": {
+        "2026": 5,
+        "2025": 4,
+        "2024": 1
       }
     },
     "an_efficient_relaxed_projection_method_for_constrained_nonne": {
@@ -260,14 +558,39 @@
         "2024": 0,
         "2025": 1,
         "2026": 1
+      },
+      "scholar_by_year": {
+        "2020": 4,
+        "2021": 1,
+        "2022": 2,
+        "2023": 1,
+        "2024": 0,
+        "2025": 1,
+        "2026": 1
+      },
+      "openalex_by_year": {
+        "2026": 2,
+        "2023": 1,
+        "2022": 1,
+        "2020": 4,
+        "2018": 1
       }
     },
     "probabilistic_phase_labeling_and_lattice_refinement_for_auto": {
       "title": "Probabilistic phase labeling and lattice refinement for autonomous materials research",
-      "citationCount": 9,
+      "citationCount": 15,
       "citations_by_year": {
         "2025": 2,
+        "2026": 13
+      },
+      "scholar_by_year": {
+        "2025": 2,
         "2026": 6
+      },
+      "openalex_by_year": {
+        "2026": 15,
+        "2025": 4,
+        "2023": 1
       }
     },
     "optical_identification_of_materials_transformations_in_oxide": {
@@ -281,6 +604,22 @@
         "2024": 0,
         "2025": 0,
         "2026": 2
+      },
+      "scholar_by_year": {
+        "2020": 1,
+        "2021": 3,
+        "2022": 2,
+        "2023": 0,
+        "2024": 0,
+        "2025": 0,
+        "2026": 2
+      },
+      "openalex_by_year": {
+        "2026": 1,
+        "2024": 3,
+        "2022": 1,
+        "2021": 3,
+        "2020": 2
       }
     },
     "shufeng_kong_santosh_k_suram_r_bruce_van_dover_and_john_m_gr": {
@@ -293,13 +632,28 @@
         "2024": 0,
         "2025": 3,
         "2026": 1
-      }
+      },
+      "scholar_by_year": {
+        "2021": 3,
+        "2022": 1,
+        "2023": 0,
+        "2024": 0,
+        "2025": 3,
+        "2026": 1
+      },
+      "openalex_by_year": {}
     },
     "boxcrete_a_bayesian_optimization_opensource_ai_model_for_con": {
       "title": "BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization",
-      "citationCount": 4,
+      "citationCount": 9,
       "citations_by_year": {
+        "2026": 9
+      },
+      "scholar_by_year": {
         "2026": 4
+      },
+      "openalex_by_year": {
+        "2026": 9
       }
     },
     "constrained_machine_learning_the_bagel_framework": {
@@ -309,6 +663,14 @@
         "2024": 1,
         "2025": 1,
         "2026": 1
+      },
+      "scholar_by_year": {
+        "2024": 1,
+        "2025": 1,
+        "2026": 1
+      },
+      "openalex_by_year": {
+        "2024": 1
       }
     },
     "generalized_matching_pursuits_for_the_sparse_optimization_of": {
@@ -318,20 +680,40 @@
         "2022": 1,
         "2023": 0,
         "2024": 1
+      },
+      "scholar_by_year": {
+        "2022": 1,
+        "2023": 0,
+        "2024": 1
+      },
+      "openalex_by_year": {
+        "2024": 1
       }
     },
     "efficiently_estimating_optimal_hyperparameter_scaling_laws_t": {
-      "title": "Efficiently Estimating Optimal Hyperparameter Scaling Laws through Power-Law Entropy Search",
-      "citationCount": 1,
+      "title": "Efficiently estimating optimal hyperparameter scaling laws through power-law entropy search",
+      "citationCount": 3,
       "citations_by_year": {
+        "2026": 3
+      },
+      "scholar_by_year": {
         "2026": 1
+      },
+      "openalex_by_year": {
+        "2026": 3
       }
     },
     "empirical_gaussian_processes": {
       "title": "Empirical Gaussian Processes",
-      "citationCount": 1,
+      "citationCount": 2,
       "citations_by_year": {
+        "2026": 2
+      },
+      "scholar_by_year": {
         "2026": 1
+      },
+      "openalex_by_year": {
+        "2026": 3
       }
     },
     "deep_reasoning_networks_thinking_fast_and_slow_for_pattern_d": {
@@ -339,6 +721,35 @@
       "citationCount": 1,
       "citations_by_year": {
         "2023": 1
+      },
+      "scholar_by_year": {
+        "2023": 1
+      },
+      "openalex_by_year": {
+        "2023": 1,
+        "2021": 1
+      }
+    },
+    "autonomous_materials_exploration_integrates_automated_phase_": {
+      "title": "Autonomous Materials Exploration Integrates Automated Phase Identification and AI Agents Enhanced by Human Guidance",
+      "citationCount": 3,
+      "citations_by_year": {
+        "2026": 2
+      },
+      "scholar_by_year": {},
+      "openalex_by_year": {
+        "2026": 2
+      }
+    },
+    "handbook_of_bayesian_deep_learning": {
+      "title": "Handbook of Bayesian Deep Learning",
+      "citationCount": 1,
+      "citations_by_year": {
+        "2026": 1
+      },
+      "scholar_by_year": {},
+      "openalex_by_year": {
+        "2026": 4
       }
     }
   },
@@ -347,19 +758,6 @@
     "sum_aggregate": 1381,
     "sum_paper_counts": 1384,
     "gap_total_minus_aggregate": 19,
-    "issues": [
-      {
-        "severity": "INFO",
-        "message": "citedby: 1368 -> 1400 (+32)"
-      },
-      {
-        "severity": "INFO",
-        "message": "  2022: 96 -> 97 (+1)"
-      },
-      {
-        "severity": "INFO",
-        "message": "  2026: 575 -> 604 (+29)"
-      }
-    ]
+    "issues": []
   }
 }

@@ -12,7 +12,8 @@
       "Julius Kusuma",
       "Nishant Garg"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2603.21525"
   },
   {
     "title": "Autonomous Materials Exploration Integrates Automated Phase Identification and AI Agents Enhanced by Human Guidance",
@@ -51,7 +52,8 @@
       "Eytan Bakshy",
       "Jihao Andreas Lin"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2609.01431"
   },
   {
     "title": "Empirical Gaussian Processes",
@@ -67,7 +69,8 @@
       "Maximilian Balandat",
       "Eytan Bakshy"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2602.12082"
   },
   {
     "title": "Predictable scaling: Efficient model exploration via scaling-law prediction",
@@ -100,7 +103,8 @@
       "Yifei Zhang",
       "Pan Zhong"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2610.23453"
   },
   {
     "title": "Handbook of Bayesian Deep Learning",
@@ -250,7 +254,8 @@
       "R Bruce van Dover",
       "Michael O Thompson"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2601.08185"
   },
   {
     "title": "Ax: A platform for adaptive experimentation",
@@ -300,7 +305,8 @@
       "R Bruce van Dover",
       "Michael O Thompson"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2308.07897"
   },
   {
     "title": "Scalable Gaussian processes with latent Kronecker structure",
@@ -316,7 +322,8 @@
       "Jos\u00e9 Miguel Hern\u00e1ndez-Lobato",
       "Eytan Bakshy"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2506.06895"
   },
   {
     "title": "Data from: Probabilistic Phase Labeling and Lattice Refinement for Autonomous Materials Research",
@@ -354,7 +361,8 @@
       "Sebastian Ament",
       "AE White"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2312.12610"
   },
   {
     "title": "Robust Gaussian processes via relevance pursuit",
@@ -370,7 +378,8 @@
       "Maximilian Balandat",
       "Eytan Bakshy"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2410.24222"
   },
   {
     "title": "Scaling gaussian processes for learning curve prediction via latent kronecker structure",
@@ -384,7 +393,8 @@
       "Maximilian Balandat",
       "Eytan Bakshy"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2410.09239"
   },
   {
     "title": "Unexpected improvements to expected improvement for bayesian optimization",
@@ -399,7 +409,8 @@
       "Maximilian Balandat",
       "Eytan Bakshy"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2310.20708"
   },
   {
     "title": "Bayesian optimization over high-dimensional combinatorial spaces via dictionary-based embeddings",
@@ -415,7 +426,8 @@
       "Janardhan Rao Doppa",
       "David Eriksson"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2303.01774"
   },
   {
     "title": "Sustainable concrete via Bayesian optimization",
@@ -429,7 +441,8 @@
       "Nishant Garg",
       "Julius Kusuma"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2310.18288"
   },
   {
     "title": "Efficient projection algorithms onto the weighted \u21131 ball",
@@ -455,7 +468,8 @@
       "Sebastian E Ament",
       "Carla P Gomes"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2206.08366"
   },
   {
     "title": "The fast kernel transform",
@@ -469,7 +483,8 @@
       "Carla P Gomes",
       "Anil Damle"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2106.04487"
   },
   {
     "title": "Generalized matching pursuits for the sparse optimization of separable objectives",
@@ -512,7 +527,8 @@
       "Carla P Gomes",
       "R Bruce Van Dover"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2101.07385"
   },
   {
     "title": "Automating crystal-structure phase mapping by combining deep learning with constraint reasoning",
@@ -532,7 +548,8 @@
       "John M Gregoire",
       "Carla P Gomes"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2108.09523"
   },
   {
     "title": "Sparse Bayesian Learning via Stepwise Regression",
@@ -544,7 +561,8 @@
       "Sebastian Ament",
       "Carla Gomes"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2106.06095"
   },
   {
     "title": "On the optimality of backward regression: Sparse recovery and subset selection",
@@ -556,7 +574,8 @@
       "Sebastian Ament",
       "Carla Gomes"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2106.03235"
   },
   {
     "title": "Constrained Machine Learning: The Bagel Framework",
@@ -570,7 +589,8 @@
       "Carla Gomes",
       "Arnaud Lallouet"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2112.01088"
   },
   {
     "title": "Data from: Autonomous synthesis of metastable materials",
@@ -628,7 +648,8 @@
       "R Bruce van Dover",
       "Michael O Thompson"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/2008.06419"
   },
   {
     "title": "Deep reasoning networks: thinking fast and slow, for pattern de-mixing",
@@ -697,7 +718,8 @@
       "John Gregoire",
       "Carla Gomes"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/1902.05601"
   },
   {
     "title": "Shufeng Kong, Santosh K. Suram, R. Bruce van Dover, and John M. Gregoire. 2019. CRYSTAL: A multi-agent AI system for automated mapping of materials\u2019 crystal structures",
@@ -726,12 +748,13 @@
       "Sebastian Ament",
       "Michael O\u2019Neil"
     ],
-    "pdf": ""
+    "pdf": "",
+    "arxiv": "https://arxiv.org/abs/1607.04247"
   },
   {
     "title": "An efficient relaxed projection method for constrained non-negative matrix factorization with application to the phase-mapping problem in materials science",
     "year": 2018,
-    "venue": "",
+    "venue": "Integration of AI and OR Techniques in Constraint Programming",
     "citationCount": 10,
     "url": "https://link.springer.com/chapter/10.1007/978-3-319-93031-2_4",
     "authors": [

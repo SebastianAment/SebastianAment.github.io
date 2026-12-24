@@ -1,16 +1,16 @@
 {
-  "fetched_at": "2026-12-24T14:50:50.355782+00:00",
+  "fetched_at": "2026-12-24T15:38:10.895088+00:00",
   "aggregate": {
     "2017": 2,
     "2018": 4,
     "2019": 8,
     "2020": 29,
     "2021": 49,
-    "2022": 65,
-    "2023": 82,
-    "2024": 84,
-    "2025": 138,
-    "2026": 283,
+    "2022": 72,
+    "2023": 90,
+    "2024": 131,
+    "2025": 248,
+    "2026": 386,
     "2027": 10
   },
   "papers": {
@@ -64,7 +64,10 @@
       "citationCount": 369,
       "citations_by_year": {
         "2027": 3,
-        "2026": 97
+        "2026": 199,
+        "2025": 106,
+        "2024": 43,
+        "2023": 4
       }
     },
     "bayesian_optimization_over_highdimensional_combinatorial_spa": {
@@ -137,14 +140,14 @@
     },
     "autonomous_materials_synthesis_via_hierarchical_active_learn": {
       "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
-      "citationCount": 124,
+      "citationCount": 125,
       "citations_by_year": {
         "2027": 1,
-        "2026": 30,
-        "2025": 21,
-        "2024": 15,
-        "2023": 20,
-        "2022": 10,
+        "2026": 31,
+        "2025": 25,
+        "2024": 19,
+        "2023": 24,
+        "2022": 17,
         "2021": 3
       }
     },
