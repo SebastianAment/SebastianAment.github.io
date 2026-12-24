@@ -48,19 +48,33 @@ fi
 
 log ""
 log "==> Updating publications from Semantic Scholar..."
-py update_publications.py
+# If one source fails, still commit the other's update, but exit with an error.
+FAILED=""
+finish() {
+    log ""
+    if [ -n "$FAILED" ]; then
+        log "ERROR: not updated:$FAILED. See the messages above."
+        exit 1
+    fi
+    log "Done."
+    exit 0
+}
+if ! py update_publications.py; then
+    FAILED="$FAILED [Semantic Scholar]"
+    log "WARNING: Semantic Scholar update failed; continuing with Google Scholar."
+fi
 
 log ""
 log "==> Updating publications from Google Scholar..."
-# Scholar scraping is fragile; if it fails, still commit the Semantic Scholar update.
 if ! py update_publications.py --source scholar; then
+    FAILED="$FAILED [Google Scholar]"
     log "WARNING: Google Scholar update failed; continuing with the other changes."
 fi
 
 if git diff --quiet media/; then
     log ""
     log "No changes detected — nothing to commit."
-    exit 0
+    finish
 fi
 
 log ""
@@ -74,5 +88,4 @@ if ! git push; then
     exit 1
 fi
 
-log ""
-log "Done."
+finish

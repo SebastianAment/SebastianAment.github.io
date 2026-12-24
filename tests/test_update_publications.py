@@ -11,16 +11,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from update_publications import (
     _check_citation_coherence,
     _deduplicate_by_title,
-    _merge_citation,
     _merge_manual_and_sort,
     _normalize_title,
     _paper_key,
-    _process_filled_pub,
+    _pub_from_stub,
+    _publications_regression,
+    _top_up_history,
     _history_regression,
     _load_cached_papers,
     _load_cached_pub_details,
-    _save_partial_cache,
-    _with_cached_papers,
     _with_cached_pub_details,
     extract_paper_id,
 )
@@ -228,143 +227,137 @@ class TestPaperKeyConsistency:
 # ---------------------------------------------------------------------------
 
 
-def _make_scholarly_pub(
-    title="Some paper",
-    pub_year=2024,
-    num_citations=5,
-    cites_per_year=None,
-    venue="",
-    journal="",
-    conference="",
-    eprint="",
-    pub_url="",
-    author=None,
-):
-    """Build a stub mimicking the dict returned by scholarly.fill()."""
-    bib = {"title": title, "pub_year": pub_year}
-    if venue:
-        bib["venue"] = venue
-    if journal:
-        bib["journal"] = journal
-    if conference:
-        bib["conference"] = conference
-    if eprint:
-        bib["eprint"] = eprint
-    if author:
-        bib["author"] = author
-    pub = {"bib": bib, "num_citations": num_citations}
-    if pub_url:
-        pub["pub_url"] = pub_url
-    if cites_per_year is not None:
-        pub["cites_per_year"] = cites_per_year
-    return pub
-
-
-class TestProcessFilledPub:
+class TestPubFromStub:
     def test_basic_fields(self):
-        pub_filled = _make_scholarly_pub(
-            title="Hello World",
-            pub_year=2023,
-            num_citations=42,
-            journal="Nature",
-            pub_url="https://example.com/paper",
-            author="Alice and Bob",
-        )
-        pub, key, citation = _process_filled_pub(pub_filled)
-        assert pub["title"] == "Hello World"
-        assert pub["year"] == 2023
-        assert pub["citationCount"] == 42
-        assert pub["venue"] == "Nature"
-        assert pub["url"] == "https://example.com/paper"
-        assert pub["authors"] == ["Alice", "Bob"]
-        assert key == _paper_key("Hello World")
-        assert citation is None  # no cites_per_year was provided
+        pub = _pub_from_stub({"bib": {"title": "Hello World", "pub_year": "2023"}, "num_citations": 42})
+        assert (pub["title"], pub["year"], pub["citationCount"]) == ("Hello World", 2023, 42)
+        assert pub["authors"] == [] and pub["venue"] == "" and pub["url"] == ""
 
-    def test_year_coerced_to_int(self):
-        pub, _, _ = _process_filled_pub(_make_scholarly_pub(pub_year="2022"))
-        assert pub["year"] == 2022 and isinstance(pub["year"], int)
-
-    def test_year_invalid_becomes_none(self):
-        pub, _, _ = _process_filled_pub(_make_scholarly_pub(pub_year="not-a-year"))
-        assert pub["year"] is None
-
-    def test_venue_falls_back_through_fields(self):
-        # journal preferred, then conference, then venue
-        p1, _, _ = _process_filled_pub(_make_scholarly_pub(journal="J", conference="C", venue="V"))
-        p2, _, _ = _process_filled_pub(_make_scholarly_pub(conference="C", venue="V"))
-        p3, _, _ = _process_filled_pub(_make_scholarly_pub(venue="V"))
-        assert (p1["venue"], p2["venue"], p3["venue"]) == ("J", "C", "V")
-
-    def test_arxiv_eprint_id_becomes_url(self):
-        pub, _, _ = _process_filled_pub(_make_scholarly_pub(eprint="2310.12345"))
-        # Note: only arxiv-prefixed eprints are recognized by current logic
-        assert "arxiv" not in pub  # 2310.12345 doesn't match "arxiv"
-
-    def test_arxiv_url_eprint_passes_through(self):
-        pub, _, _ = _process_filled_pub(
-            _make_scholarly_pub(eprint="https://arxiv.org/abs/2310.12345")
-        )
-        assert pub["arxiv"] == "https://arxiv.org/abs/2310.12345"
-
-    def test_cites_per_year_yields_citation_record(self):
-        pub_filled = _make_scholarly_pub(
-            title="Cited Paper",
-            num_citations=10,
-            cites_per_year={2023: 3, 2024: 7},
-        )
-        pub, key, citation = _process_filled_pub(pub_filled)
-        assert citation is not None
-        assert citation["title"] == "Cited Paper"
-        assert citation["citationCount"] == 10
-        assert citation["citations_by_year"] == {"2023": 3, "2024": 7}
-        assert key == _paper_key("Cited Paper")
-
-    def test_missing_authors_string_yields_empty_list(self):
-        pub_filled = _make_scholarly_pub(author=None)
-        pub, _, _ = _process_filled_pub(pub_filled)
-        assert pub["authors"] == []
+    @pytest.mark.parametrize("bib", [{"title": "T"}, {"title": "T", "pub_year": "n/a"}])
+    def test_missing_or_invalid_year_is_none(self, bib):
+        pub = _pub_from_stub({"bib": bib})
+        assert pub["year"] is None and pub["citationCount"] == 0
 
 
-class TestMergeCitation:
-    def test_no_existing(self):
-        store = {}
-        new = {"title": "T", "citationCount": 5, "citations_by_year": {"2024": 5}}
-        _merge_citation(store, "k", new)
-        assert store["k"] is new
+class TestTopUpHistory:
+    def test_new_citations_go_to_the_newest_years_openalex_has_seen(self):
+        assert _top_up_history({"2024": 5, "2025": 5}, {"2024": 9, "2025": 6, "2026": 3}, 15) == {
+            "2024": 6, "2025": 6, "2026": 3}
 
-    def test_skips_when_key_or_new_is_none(self):
-        store = {"x": "preserved"}
-        _merge_citation(store, None, {"a": 1})
-        _merge_citation(store, "k", None)
-        assert store == {"x": "preserved"}
+    def test_never_topped_up_past_the_scholar_total(self):
+        assert sum(_top_up_history({"2025": 8}, {"2025": 20, "2026": 20}, 10).values()) == 10
 
-    def test_per_year_max_merge(self):
-        store = {
-            "k": {
-                "title": "T",
-                "citationCount": 10,
-                "citations_by_year": {"2023": 4, "2024": 2},
-            }
-        }
-        new = {
-            "title": "T-alt",
-            "citationCount": 7,  # smaller — original title should win
-            "citations_by_year": {"2024": 5, "2025": 1},  # 2024 should bump up
-        }
-        _merge_citation(store, "k", new)
-        merged = store["k"]
-        assert merged["title"] == "T"  # higher citationCount keeps its title
-        assert merged["citationCount"] == 10
-        assert merged["citations_by_year"] == {"2023": 4, "2024": 5, "2025": 1}
+    def test_never_drops_scholar_history(self):
+        scholar = {"2020": 7, "2021": 3}
+        assert _top_up_history(scholar, {"2020": 1}, 30) == scholar  # OpenAlex knows fewer
+        assert _top_up_history(scholar, {"2022": 5}, 4) == scholar   # Scholar's total went down
+        assert _top_up_history(scholar, {}, 30) == scholar
 
-    def test_higher_count_wins_title(self):
-        store = {
-            "k": {"title": "Old", "citationCount": 5, "citations_by_year": {"2024": 5}},
-        }
-        new = {"title": "New", "citationCount": 99, "citations_by_year": {"2024": 99}}
-        _merge_citation(store, "k", new)
-        assert store["k"]["title"] == "New"
-        assert store["k"]["citationCount"] == 99
+    def test_paper_without_scholar_history_uses_openalex(self):
+        assert _top_up_history({}, {"2026": 2}, 3) == {"2026": 2}
+        assert _top_up_history({}, {"2026": 2}, 0) == {}
+
+
+class TestPublicationsRegression:
+    PREV = [{"title": f"Paper {c * 3}"} for c in "abcdefghij"]
+
+    def test_first_run_same_and_added_are_fine(self):
+        assert _publications_regression(self.PREV, None) is None
+        assert _publications_regression(self.PREV, self.PREV) is None
+        assert _publications_regression(self.PREV + [{"title": "New"}], self.PREV) is None
+
+    def test_one_missing_paper_is_flagged_and_named_even_if_others_were_added(self):
+        for new in (self.PREV[1:], self.PREV[1:] + [{"title": "New xxx"}, {"title": "New yyy"}]):
+            reason = _publications_regression(new, self.PREV)
+            assert "1 of 10" in reason and "Paper aaa" in reason and "Paper bbb" not in reason
+
+    def test_retitled_case_and_year_is_not_missing(self):
+        new = [{"title": p["title"].upper() + " (2024)"} for p in self.PREV]
+        assert _publications_regression(new, self.PREV) is None
+
+
+class TestS2Citations:
+    """Until Dec 2026 the script expected a "total" the API never sends, so it
+    stopped after one page and cut every history off at 100 citations."""
+
+    @staticmethod
+    def _serve(monkeypatch, n, calls=None):
+        def request(url, retries=3):
+            q = {k: int(v[0]) for k, v in
+                 update_publications.urllib.parse.parse_qs(url.split("?")[1]).items() if k != "fields"}
+            if calls is not None:
+                calls.append(q)
+            end = min(q["offset"] + q["limit"], n)
+            page = {"offset": q["offset"],
+                    "data": [{"citingPaper": {"year": 2025}} for _ in range(q["offset"], end)]}
+            if end < n:
+                page["next"] = end
+            return page
+        monkeypatch.setattr(update_publications, "_make_request", request)
+        monkeypatch.setattr(update_publications.time, "sleep", lambda s: None)
+
+    @pytest.mark.parametrize("n", [0, 99, 100, 1000, 2345])
+    def test_reads_every_page(self, monkeypatch, n):
+        self._serve(monkeypatch, n)
+        assert len(update_publications.fetch_citations_for_paper("p")) == n
+
+    def _history(self, tmp_path, monkeypatch, count, saved):
+        path = tmp_path / "h.json"
+        path.write_text(json.dumps({"papers": {_paper_key("T"): {
+            "title": "T", "citationCount": count, "citations_by_year": {"2025": saved}}}}))
+        monkeypatch.setattr(update_publications, "S2_HISTORY_PATH", str(path))
+        return [{"title": "T", "citationCount": count, "url": "https://x/paper/p"}]
+
+    def test_truncated_history_is_refetched_with_unchanged_count(self, tmp_path, monkeypatch):
+        self._serve(monkeypatch, 369)
+        pubs = self._history(tmp_path, monkeypatch, count=369, saved=100)
+        result = update_publications.fetch_citation_history(pubs)
+        assert result["papers"][_paper_key("T")]["citations_by_year"] == {"2025": 369}
+
+    @pytest.mark.parametrize("count,saved", [(369, 350), (100, 100), (30, 20)])
+    def test_complete_history_is_not_refetched(self, tmp_path, monkeypatch, count, saved):
+        calls = []
+        self._serve(monkeypatch, count, calls)
+        update_publications.fetch_citation_history(self._history(tmp_path, monkeypatch, count, saved))
+        assert calls == []
+
+    def test_failed_fetch_keeps_saved_history(self, tmp_path, monkeypatch):
+        pubs = self._history(tmp_path, monkeypatch, count=369, saved=100)
+
+        def fail(url, retries=3):
+            raise OSError("HTTP Error 429")
+        monkeypatch.setattr(update_publications, "_make_request", fail)
+        result = update_publications.fetch_citation_history(pubs)
+        assert result["papers"][_paper_key("T")]["citations_by_year"] == {"2025": 100}
+
+
+def test_s2_key_is_only_sent_to_semantic_scholar(monkeypatch):
+    import io
+    seen = {}
+
+    def urlopen(req, timeout):
+        seen[req.host] = req.get_header("X-api-key")
+        return io.BytesIO(b"{}")
+    monkeypatch.setattr(update_publications, "S2_API_KEY", "test-key")
+    monkeypatch.setattr(update_publications.urllib.request, "urlopen", urlopen)
+    update_publications._make_request(update_publications.API_BASE + "/x")
+    update_publications._make_request(update_publications.OPENALEX_WORKS_URL)
+    assert seen == {"api.semanticscholar.org": "test-key", "api.openalex.org": None}
+
+
+def test_s2_partial_list_is_not_saved(tmp_path, monkeypatch):
+    path = tmp_path / "publications.json"
+    saved = json.dumps([{"title": f"Paper {c * 3}", "year": 2024, "citationCount": 1} for c in "abcdefgh"])
+    path.write_text(saved)
+    monkeypatch.setattr(update_publications, "S2_PUBS_PATH", str(path))
+    monkeypatch.setattr(update_publications, "fetch_citation_history", lambda pubs: None)
+    monkeypatch.setattr(update_publications, "fetch_all_publications",
+                        lambda: [{"title": "Paper aaa", "year": 2024, "citationCount": 2}])
+    with pytest.raises(SystemExit) as e:
+        update_publications.main_s2()
+    assert e.value.code == 1 and path.read_text() == saved
+    update_publications.main_s2(allow_shrink=True)
+    assert [p["title"] for p in json.loads(path.read_text())] == ["Paper aaa"]
 
 
 class TestCheckCitationCoherence:
@@ -430,47 +423,6 @@ class TestCheckCitationCoherence:
         assert isinstance(issues, list)
 
 
-class TestSavePartialCache:
-    def test_writes_atomically_with_author_aggregate(self, tmp_path):
-        cache_path = tmp_path / "media" / "citation_history_scholar.json"
-        papers = {
-            "a": {"title": "A", "citationCount": 3, "citations_by_year": {"2024": 3}}
-        }
-        author = {"citedby": 50, "cites_per_year": {2024: 40, 2025: 10}}
-        _save_partial_cache(str(cache_path), papers, author)
-        with open(cache_path) as f:
-            written = json.load(f)
-        assert written["citedby"] == 50
-        # Author-level aggregate is preferred when available
-        assert written["aggregate"] == {"2024": 40, "2025": 10}
-        assert written["papers"] == papers
-        assert "fetched_at" in written
-
-    def test_falls_back_to_per_paper_aggregate(self, tmp_path):
-        cache_path = tmp_path / "media" / "citation_history_scholar.json"
-        papers = {
-            "a": {"title": "A", "citationCount": 3, "citations_by_year": {"2024": 2, "2025": 1}},
-            "b": {"title": "B", "citationCount": 5, "citations_by_year": {"2025": 5}},
-        }
-        # No author chart -> sum per-paper data
-        _save_partial_cache(str(cache_path), papers, author_data=None)
-        with open(cache_path) as f:
-            written = json.load(f)
-        assert written["aggregate"] == {"2024": 2, "2025": 6}
-        assert written["citedby"] == 0
-
-    def test_creates_directory_if_missing(self, tmp_path):
-        # Nested path where intermediate dirs don't exist yet.
-        cache_path = tmp_path / "deep" / "nested" / "out.json"
-        _save_partial_cache(str(cache_path), {}, None)
-        assert cache_path.exists()
-
-    def test_does_not_leave_tmp_file(self, tmp_path):
-        cache_path = tmp_path / "out.json"
-        _save_partial_cache(str(cache_path), {}, None)
-        assert not (tmp_path / "out.json.tmp").exists()
-
-
 class TestCachedPapers:
     def test_load_keeps_only_papers_with_history(self, tmp_path):
         path = tmp_path / "h.json"
@@ -485,13 +437,6 @@ class TestCachedPapers:
         bad = tmp_path / "bad.json"
         bad.write_text("{not json")
         assert _load_cached_papers(str(bad)) == {}
-
-    def test_fresh_entries_win_cached_fill_gaps(self):
-        cached = {"a": {"citations_by_year": {"2024": 1}}, "b": {"citations_by_year": {"2024": 2}}}
-        fresh = {"a": {"citations_by_year": {"2024": 5}}}
-        merged = _with_cached_papers(fresh, cached)
-        assert merged["a"] == fresh["a"]
-        assert merged["b"] == cached["b"]
 
 
 class TestHistoryRegression:
@@ -516,84 +461,104 @@ class TestHistoryRegression:
         assert "aggregate" in _history_regression(new, self.PREV)
 
 
-def _install_fake_scholarly(monkeypatch, fill, search_pubs=None):
-    import types
-    fake = types.ModuleType("scholarly")
-    fake.scholarly = types.SimpleNamespace(fill=fill, search_pubs=search_pubs, use_proxy=lambda pg: None)
-    fake.ProxyGenerator = lambda: types.SimpleNamespace(FreeProxies=lambda: None)
-    monkeypatch.setitem(sys.modules, "scholarly", fake)
-
-
-def _blocked_fill(_pub):
-    # What scholarly raises when Google serves its JS "Verifying..." page.
-    raise AttributeError("'NoneType' object has no attribute 'text'")
-
-
-class TestScholarFetchWhenFillsFail:
-    """Regression test for the Dec 2026 run where Google blocked every
-    per-paper page: partial saves overwrote the history file before the
-    'merge with previous cache' step re-read it, wiping all history, and the
-    bare profile stubs stripped every author list, venue and link."""
+class TestScholarFetch:
+    """The profile page has only titles, years and counts; everything else must
+    survive from saved data (the Dec 2026 run lost it all)."""
 
     N = 12
 
-    def _setup(self, tmp_path, monkeypatch, cites_per_year=None):
-        key = update_publications._paper_key
-        hist_path = tmp_path / "citation_history_scholar.json"
-        pubs_path = tmp_path / "publications_scholar.json"
+    def _setup(self, tmp_path, monkeypatch, cites_per_year=None, openalex=None, extra_stubs=()):
+        hist, pubs, s2 = (tmp_path / n for n in ("h.json", "p.json", "s2.json"))
         prev_papers = {
-            key(f"Paper {i}"): {
-                "title": f"Paper {i}", "citationCount": 10,
+            _paper_key(f"Paper {i}x"): {
+                "title": f"Paper {i}x", "citationCount": 10,
                 "citations_by_year": {"2024": 4, "2025": 6},
             }
             for i in range(self.N)
         }
-        hist_path.write_text(json.dumps({"papers": prev_papers, "aggregate": {}}))
-        pubs_path.write_text(json.dumps([
-            {"title": f"Paper {i}", "year": 2024, "venue": f"Venue {i}", "citationCount": 9,
+        hist.write_text(json.dumps({"papers": prev_papers, "aggregate": {}}))
+        pubs.write_text(json.dumps([
+            {"title": f"Paper {i}x", "year": 2024, "venue": f"Venue {i}", "citationCount": 9,
              "url": f"https://example.org/{i}", "authors": ["A Author", "S Ament"], "pdf": ""}
             for i in range(self.N)
         ]))
-        monkeypatch.setattr(update_publications, "SCHOLAR_HISTORY_PATH", str(hist_path))
-        monkeypatch.setattr(update_publications, "SCHOLAR_PUBS_PATH", str(pubs_path))
+        s2.write_text(json.dumps([{"title": "Brand new", "year": 2026, "venue": "S2 venue",
+                                   "url": "https://s2/new", "authors": ["S2 Author"]}]))
+        monkeypatch.setattr(update_publications, "SCHOLAR_HISTORY_PATH", str(hist))
+        monkeypatch.setattr(update_publications, "SCHOLAR_PUBS_PATH", str(pubs))
+        monkeypatch.setattr(update_publications, "S2_PUBS_PATH", str(s2))
+        stubs = [{"bib": {"title": f"Paper {i}x", "pub_year": "2024"}, "num_citations": 11}
+                 for i in range(self.N)] + list(extra_stubs)
+        author = {"publications": stubs, "citedby": 132, "cites_per_year": cites_per_year or {}}
 
-        stubs = [{"bib": {"title": f"Paper {i}", "pub_year": "2024"}, "num_citations": 11}
-                 for i in range(self.N)]
-        author = {"publications": stubs, "citedby": 132}
-        if cites_per_year:
-            author["cites_per_year"] = cites_per_year
-
-        _install_fake_scholarly(monkeypatch, _blocked_fill)
+        def fetch_openalex():
+            if openalex is None:
+                raise OSError("OpenAlex is down")
+            return openalex
         monkeypatch.setattr(update_publications, "_setup_scholar_proxy", lambda m: "direct")
         monkeypatch.setattr(update_publications, "_fetch_with_proxy_fallback", lambda m: author)
-        monkeypatch.setattr(update_publications, "_enable_free_proxy_fallback", lambda: False)
-        monkeypatch.setattr(update_publications.time, "sleep", lambda s: None)
-        return hist_path, prev_papers
+        monkeypatch.setattr(update_publications, "fetch_openalex_history", fetch_openalex)
+        return hist, prev_papers
 
-    def test_keeps_cached_history(self, tmp_path, monkeypatch):
-        hist_path, prev_papers = self._setup(tmp_path, monkeypatch)
-        publications, history = update_publications.fetch_from_google_scholar("direct")
-        assert history["papers"] == prev_papers
-        assert sum(history["aggregate"].values()) == self.N * 10
+    def test_openalex_failure_keeps_history_with_fresh_counts(self, tmp_path, monkeypatch):
+        _, prev = self._setup(tmp_path, monkeypatch)
+        _, history = update_publications.fetch_from_google_scholar("direct")
+        assert set(history["papers"]) == set(prev)
+        for paper in history["papers"].values():
+            assert paper["citations_by_year"] == {"2024": 4, "2025": 6}
+            assert paper["citationCount"] == 11
+        assert history["aggregate"] == {"2024": 4 * self.N, "2025": 6 * self.N}
         assert history["aggregate_source"] == "paper_sum"
-        # The mid-run partial save must not have erased the history either.
-        assert len(json.loads(hist_path.read_text())["papers"]) == self.N
 
-    def test_keeps_cached_publication_details_with_fresh_counts(self, tmp_path, monkeypatch):
-        self._setup(tmp_path, monkeypatch)
-        publications, _ = update_publications.fetch_from_google_scholar("direct")
+    def test_openalex_tops_up_and_repeated_runs_do_not_accumulate(self, tmp_path, monkeypatch):
+        key = _paper_key("Paper 0x")
+        hist, prev = self._setup(tmp_path, monkeypatch, openalex={key: {"2026": 5}})
+        for _ in range(3):
+            _, history = update_publications.fetch_from_google_scholar("direct")
+            assert history["papers"][key]["citations_by_year"] == {"2024": 4, "2025": 6, "2026": 1}
+            assert history["papers"][key]["scholar_by_year"] == prev[key]["citations_by_year"]
+            hist.write_text(json.dumps(history))
+        # A later outage reuses the saved OpenAlex counts.
+        def down():
+            raise OSError
+        monkeypatch.setattr(update_publications, "fetch_openalex_history", down)
+        _, history = update_publications.fetch_from_google_scholar("direct")
+        assert history["papers"][key]["citations_by_year"] == {"2024": 4, "2025": 6, "2026": 1}
+
+    def test_keeps_saved_details_and_history_of_unlisted_papers(self, tmp_path, monkeypatch):
+        hist, prev = self._setup(tmp_path, monkeypatch)
+        data = json.loads(hist.read_text())
+        data["papers"]["gone"] = {"title": "Gone", "citationCount": 1, "citations_by_year": {"2020": 1}}
+        hist.write_text(json.dumps(data))
+        publications, history = update_publications.fetch_from_google_scholar("direct")
         assert len(publications) == self.N
         for p in publications:
-            assert p["authors"] == ["A Author", "S Ament"]
-            assert p["venue"].startswith("Venue ")
-            assert p["url"].startswith("https://example.org/")
-            assert p["citationCount"] == 11  # fresh count from the profile page
+            assert p["authors"] == ["A Author", "S Ament"] and p["venue"].startswith("Venue ")
+            assert p["url"].startswith("https://example.org/") and p["citationCount"] == 11
+        assert history["papers"]["gone"] == data["papers"]["gone"]
+
+    def test_new_paper_gets_details_from_semantic_scholar(self, tmp_path, monkeypatch):
+        self._setup(tmp_path, monkeypatch, extra_stubs=[{"bib": {"title": "Brand New"}, "num_citations": 0}])
+        publications, _ = update_publications.fetch_from_google_scholar("direct")
+        new = next(p for p in publications if p["title"] == "Brand New")
+        assert (new["authors"], new["venue"], new["year"]) == (["S2 Author"], "S2 venue", 2026)
 
     def test_uses_author_chart_for_aggregate(self, tmp_path, monkeypatch):
         self._setup(tmp_path, monkeypatch, cites_per_year={2024: 50, 2025: 82})
         _, history = update_publications.fetch_from_google_scholar("direct")
         assert history["aggregate"] == {"2024": 50, "2025": 82}
         assert history["aggregate_source"] == "author_chart"
+
+
+def test_openalex_history_keeps_larger_of_duplicate_versions(monkeypatch):
+    works = {"results": [
+        {"title": "T", "counts_by_year": [{"year": 2025, "cited_by_count": 3}]},
+        {"title": "t (2024)", "counts_by_year": [{"year": 2025, "cited_by_count": 7}]},
+        {"title": None, "counts_by_year": [{"year": 2025, "cited_by_count": 9}]},
+        {"title": "Uncited", "counts_by_year": []},
+    ]}
+    monkeypatch.setattr(update_publications, "_make_request", lambda url: works)
+    assert update_publications.fetch_openalex_history() == {"t": {"2025": 7}}
 
 
 class TestCachedPubDetails:
@@ -630,100 +595,65 @@ class TestLoadCachedPapersMalformed:
         assert _load_cached_papers(str(f)) == {}
 
 
-class TestScholarMainRestoresHistory:
-    """main() must leave the previous history file byte-for-byte in place when
-    the fetch fails, is interrupted, or produces far less data."""
+class TestScholarMainKeepsSavedFiles:
+    """main() must leave the saved files byte-for-byte in place when the fetch
+    fails, is interrupted, or returns far less data."""
 
-    # Deliberately not json.dump(indent=2) output: restoring must keep bytes.
+    # Deliberately not json.dump(indent=2) output, so any rewrite shows.
     PREV_RAW = (
         '{"papers": {"a": {"title": "A", "citationCount": 100, "citations_by_year": {"2024": 100}}},'
         ' "aggregate": {"2024": 100}, "citedby": 100}\n'
     )
+    PREV_PUBS = json.dumps([{"title": f"Paper {c * 3}", "year": 2024, "citationCount": 1} for c in "abcd"])
 
-    def _setup(self, tmp_path, monkeypatch, fetch):
-        hist = tmp_path / "citation_history_scholar.json"
-        pubs = tmp_path / "publications_scholar.json"
+    def _setup(self, tmp_path, monkeypatch, fetch, *flags):
+        hist = tmp_path / "h.json"
+        pubs = tmp_path / "p.json"
         hist.write_text(self.PREV_RAW)
-        pubs.write_text("[]")
+        pubs.write_text(self.PREV_PUBS)
         monkeypatch.setattr(update_publications, "SCHOLAR_HISTORY_PATH", str(hist))
         monkeypatch.setattr(update_publications, "SCHOLAR_PUBS_PATH", str(pubs))
         monkeypatch.setattr(update_publications, "fetch_from_google_scholar", fetch)
-        monkeypatch.setattr(sys, "argv", ["update_publications.py", "--source", "scholar"])
-        return hist
+        monkeypatch.setattr(sys, "argv", ["update_publications.py", "--source", "scholar", *flags])
+        return hist, pubs
 
-    @staticmethod
-    def _partial_save():
-        # Simulate the fetch's mid-run save clobbering the file.
-        update_publications._save_partial_cache(update_publications.SCHOLAR_HISTORY_PATH, {}, None)
+    GOOD = {"citedby": 120, "aggregate": {"2024": 100, "2025": 20}, "aggregate_source": "author_chart",
+            "papers": {"a": {"title": "A", "citationCount": 120, "citations_by_year": {"2024": 100, "2025": 20}}}}
 
-    def test_guard_keeps_previous_file_when_history_collapses(self, tmp_path, monkeypatch):
-        def fetch(proxy_mode):
-            self._partial_save()
-            return ([{"title": "A", "citationCount": 100, "year": 2024}],
-                    {"citedby": 100, "aggregate": {}, "papers": {}})
-        hist = self._setup(tmp_path, monkeypatch, fetch)
-        update_publications.main()
-        assert hist.read_text() == self.PREV_RAW
-
-    def test_exception_restores_previous_file(self, tmp_path, monkeypatch):
-        def fetch(proxy_mode):
-            self._partial_save()
-            raise RuntimeError("Cannot Fetch from Google Scholar.")
-        hist = self._setup(tmp_path, monkeypatch, fetch)
-        update_publications.main()
-        assert hist.read_text() == self.PREV_RAW
-        assert not (tmp_path / "citation_history_scholar.json.tmp").exists()
-
-    def test_interrupt_restores_previous_file_and_reraises(self, tmp_path, monkeypatch):
-        import pytest
-
-        def fetch(proxy_mode):
-            self._partial_save()
-            raise KeyboardInterrupt
-        hist = self._setup(tmp_path, monkeypatch, fetch)
-        with pytest.raises(KeyboardInterrupt):
+    def test_history_collapse_is_not_saved(self, tmp_path, monkeypatch):
+        hist, _ = self._setup(tmp_path, monkeypatch, lambda proxy_mode: (
+            json.loads(self.PREV_PUBS), {"citedby": 100, "aggregate": {}, "papers": {}}))
+        with pytest.raises(SystemExit) as e:
             update_publications.main()
+        assert e.value.code == 1
         assert hist.read_text() == self.PREV_RAW
+
+    def test_partial_publication_list_is_not_saved(self, tmp_path, monkeypatch):
+        def fetch(proxy_mode):
+            return json.loads(self.PREV_PUBS)[:1], dict(self.GOOD)
+        hist, pubs = self._setup(tmp_path, monkeypatch, fetch)
+        with pytest.raises(SystemExit) as e:
+            update_publications.main()
+        assert e.value.code == 1
+        assert hist.read_text() == self.PREV_RAW and pubs.read_text() == self.PREV_PUBS
+        self._setup(tmp_path, monkeypatch, fetch, "--allow-shrink")
+        update_publications.main()
+        assert len(json.loads(pubs.read_text())) == 1
+
+    @pytest.mark.parametrize("error", [RuntimeError, KeyboardInterrupt])
+    def test_failed_or_interrupted_fetch_changes_nothing(self, tmp_path, monkeypatch, error):
+        def fetch(proxy_mode):
+            raise error
+        hist, pubs = self._setup(tmp_path, monkeypatch, fetch)
+        with pytest.raises(SystemExit if error is RuntimeError else error) as e:
+            update_publications.main()
+        assert error is KeyboardInterrupt or e.value.code == 1
+        assert hist.read_text() == self.PREV_RAW and pubs.read_text() == self.PREV_PUBS
 
     def test_good_run_writes_new_history(self, tmp_path, monkeypatch):
-        new_history = {"citedby": 120, "aggregate": {"2024": 100, "2025": 20},
-                       "aggregate_source": "author_chart",
-                       "papers": {"a": {"title": "A", "citationCount": 120,
-                                        "citations_by_year": {"2024": 100, "2025": 20}}}}
-
-        def fetch(proxy_mode):
-            self._partial_save()
-            return [{"title": "A", "citationCount": 120, "year": 2024}], dict(new_history)
-        hist = self._setup(tmp_path, monkeypatch, fetch)
+        hist, _ = self._setup(tmp_path, monkeypatch, lambda proxy_mode: (
+            json.loads(self.PREV_PUBS), dict(self.GOOD)))
         update_publications.main()
         written = json.loads(hist.read_text())
-        assert written["aggregate"] == new_history["aggregate"]
-        assert written["papers"] == new_history["papers"]
-
-
-class TestInfillKeepsAuthorChart:
-    def _run(self, tmp_path, monkeypatch, aggregate_source):
-        hist = tmp_path / "citation_history_scholar.json"
-        hist.write_text(json.dumps({
-            "aggregate": {"2024": 500}, "aggregate_source": aggregate_source,
-            "papers": {"a": {"title": "A", "citationCount": 3, "citations_by_year": {}}},
-        }))
-        monkeypatch.setattr(update_publications, "SCHOLAR_HISTORY_PATH", str(hist))
-        monkeypatch.setattr(update_publications, "SCHOLAR_PUBS_PATH", str(tmp_path / "none.json"))
-        monkeypatch.setattr(update_publications.time, "sleep", lambda s: None)
-        _install_fake_scholarly(
-            monkeypatch,
-            fill=lambda pub: {"cites_per_year": {2024: 3}, "num_citations": 3},
-            search_pubs=lambda title: iter([{"bib": {"title": title}}]),
-        )
-        update_publications._infill_missing_citations()
-        return json.loads(hist.read_text())
-
-    def test_author_chart_aggregate_is_kept(self, tmp_path, monkeypatch):
-        written = self._run(tmp_path, monkeypatch, "author_chart")
-        assert written["aggregate"] == {"2024": 500}
-        assert written["papers"]["a"]["citations_by_year"] == {"2024": 3}
-
-    def test_paper_sum_aggregate_is_rebuilt(self, tmp_path, monkeypatch):
-        written = self._run(tmp_path, monkeypatch, "paper_sum")
-        assert written["aggregate"] == {"2024": 3}
+        assert written["aggregate"] == self.GOOD["aggregate"] and written["papers"] == self.GOOD["papers"]
+        assert not (tmp_path / "h.json.tmp").exists()

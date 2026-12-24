@@ -9,9 +9,6 @@ Usage (dependencies are managed by uv; see pyproject.toml):
   # Google Scholar (more comprehensive, run locally):
   uv run python update_publications.py --source scholar
 
-  # Fill gaps for papers that failed on a previous Scholar run:
-  uv run python update_publications.py --infill
-
   # With Semantic Scholar API key for higher rate limits:
   S2_API_KEY=your_key uv run python update_publications.py
 
@@ -20,8 +17,9 @@ Usage (dependencies are managed by uv; see pyproject.toml):
 
 Options:
   --source s2          Semantic Scholar API (default, reliable for CI)
-  --source scholar     Google Scholar via `scholarly` (higher counts, fragile)
-  --infill             Re-fetch only papers missing citation history data
+  --source scholar     Google Scholar profile page via `scholarly` (higher counts),
+                       with per-paper yearly history topped up from OpenAlex
+  --allow-shrink       Save a publication list even if papers disappeared
   --scholar-proxy MODE One of: auto (default), direct, free, scraperapi.
                        'auto' tries direct, then scraperapi (if key), then free.
                        Free proxies often serve cached pages and yield stale
@@ -39,6 +37,7 @@ import html
 import json
 import os
 import re
+import sys
 import time
 import datetime
 import urllib.request
@@ -54,8 +53,10 @@ CITATION_API_URL = API_BASE + "/paper/{}/citations"
 FIELDS = "title,year,venue,citationCount,url,externalIds,authors,citationStyles"
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Optional Semantic Scholar API key (free tier: 100 req/sec vs 100/5min without)
+# Optional Semantic Scholar API key (free on request; allows 1 request/second,
+# while anonymous requests share one heavily used pool and often get HTTP 429)
 S2_API_KEY = os.environ.get("S2_API_KEY")
+S2_DELAY = 1.1 if S2_API_KEY else 3  # seconds between requests
 
 # Output paths (defined once and referenced everywhere).
 S2_PUBS_PATH = os.path.join(SCRIPT_DIR, "media", "publications.json")
@@ -69,9 +70,9 @@ def _make_request(url, retries=3):
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url)
-            if S2_API_KEY:
+            if S2_API_KEY and url.startswith(API_BASE):
                 req.add_header("x-api-key", S2_API_KEY)
-            with urllib.request.urlopen(req) as resp:
+            with urllib.request.urlopen(req, timeout=60) as resp:
                 return json.loads(resp.read().decode())
         except urllib.error.HTTPError as e:
             if e.code == 429 and attempt < retries - 1:
@@ -162,7 +163,7 @@ def fetch_citations_for_paper(paper_id):
     """Fetch all citing papers' years for a given paper, with pagination."""
     years = []
     offset = 0
-    limit = 100
+    limit = 1000  # the API's maximum
     while True:
         params = urllib.parse.urlencode(
             {"fields": "year", "limit": limit, "offset": offset}
@@ -174,13 +175,12 @@ def fetch_citations_for_paper(paper_id):
             year = citing.get("year")
             if year is not None:
                 years.append(year)
-        total = data.get("total", 0)
-        offset += limit
-        if offset >= total:
+        # The API reports the next page's offset, and omits it on the last page.
+        # It sends no total, so never infer the end from one.
+        if data.get("next") is None:
             break
-        # Polite delay between pages
-        delay = 0.5 if S2_API_KEY else 3
-        time.sleep(delay)
+        offset = data["next"]
+        time.sleep(S2_DELAY)  # polite delay between pages
     return years
 
 
@@ -192,7 +192,6 @@ def fetch_citation_history(publications):
             cache = json.load(f)
 
     cached_papers = cache.get("papers", {})
-    delay = 0.5 if S2_API_KEY else 3
     updated = 0
 
     for i, pub in enumerate(publications):
@@ -205,12 +204,15 @@ def fetch_citation_history(publications):
         key = _paper_key(title)
         cached = cached_papers.get(key, {})
 
-        # Skip if citation count hasn't changed
-        if cached.get("citationCount") == current_count and "citations_by_year" in cached:
+        # Skip if the citation count hasn't changed, unless the saved history was
+        # cut off at 100 citations (until Dec 2026 only the first page was read).
+        by_year = cached.get("citations_by_year")
+        truncated = current_count > 100 and sum((by_year or {}).values()) <= 100
+        if cached.get("citationCount") == current_count and by_year is not None and not truncated:
             continue
 
         if i > 0 and updated > 0:
-            time.sleep(delay)
+            time.sleep(S2_DELAY)
 
         print(f"    Fetching citations for: {title[:60]}...")
         try:
@@ -261,8 +263,9 @@ def fetch_citation_history(publications):
 # Google Scholar source (via `scholarly` library)
 # ---------------------------------------------------------------------------
 SCHOLAR_AUTHOR_ID = "1vkpStcAAAAJ"
-# Stop requesting per-paper pages if this many fail before any succeeds.
-BLOCKED_AFTER_N_FAILURES = 3
+# OpenAlex splits the author over two profiles, like Semantic Scholar.
+OPENALEX_AUTHOR_IDS = ["A5079435585", "A5160310695"]
+OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 
 
 def _normalize_title(title):
@@ -317,8 +320,7 @@ def _write_json_if_changed(path, data, volatile_keys=("fetched_at", "coherence")
     if old is not None and _strip(old) == _strip(data):
         return False
 
-    with open(path, "w") as f:
-        json.dump(data, f, indent=2)
+    _write_json_atomic(path, data)
     return True
 
 
@@ -487,68 +489,25 @@ def _enable_free_proxy_fallback():
         return False
 
 
-def _process_filled_pub(pub_filled):
-    """Convert a scholarly-filled publication into our (pub, citation_record) shape.
+def _pub_from_stub(stub):
+    """Convert a Scholar profile-page entry into our publication shape.
 
-    Returns (pub_dict, paper_key, citation_dict_or_None).
+    The profile page gives the title, year and citation count; authors, venue
+    and links come from previously saved data (see _with_cached_pub_details).
     """
-    bib = pub_filled.get("bib", {})
-    title = bib.get("title", "")
-    year = bib.get("pub_year")
-    if year:
-        try:
-            year = int(year)
-        except (ValueError, TypeError):
-            year = None
-
-    citation_count = pub_filled.get("num_citations", 0)
-    venue = bib.get("journal") or bib.get("conference") or bib.get("venue", "")
-    authors = bib.get("author", "").split(" and ") if bib.get("author") else []
-
-    pub_url = pub_filled.get("pub_url", "")
-    eprint = bib.get("eprint", "")
-    arxiv = ""
-    if eprint and "arxiv" in eprint.lower():
-        arxiv = eprint if eprint.startswith("http") else f"https://arxiv.org/abs/{eprint}"
-
-    pub = {
-        "title": title,
+    bib = stub.get("bib", {})
+    try:
+        year = int(bib.get("pub_year"))
+    except (ValueError, TypeError):
+        year = None
+    return {
+        "title": bib.get("title", ""),
         "year": year,
-        "venue": venue,
-        "citationCount": citation_count,
-        "url": pub_url,
-        "authors": authors,
+        "venue": "",
+        "citationCount": stub.get("num_citations") or 0,
+        "url": "",
+        "authors": [],
         "pdf": "",
-    }
-    if arxiv:
-        pub["arxiv"] = arxiv
-
-    cites_per_year = pub_filled.get("cites_per_year", {})
-    citation = None
-    if cites_per_year:
-        citation = {
-            "title": title,
-            "citationCount": citation_count,
-            "citations_by_year": {str(y): c for y, c in cites_per_year.items()},
-        }
-    return pub, _paper_key(title), citation
-
-
-def _merge_citation(citation_papers, key, new):
-    """Merge a new citation record into the running map (max per year)."""
-    if key is None or new is None:
-        return
-    existing = citation_papers.get(key)
-    if not existing:
-        citation_papers[key] = new
-        return
-    merged_by_year = dict(existing.get("citations_by_year", {}))
-    for y, c in new.get("citations_by_year", {}).items():
-        merged_by_year[y] = max(merged_by_year.get(y, 0), c)
-    citation_papers[key] = {
-        "title": existing["title"] if existing["citationCount"] >= new["citationCount"] else new["title"],
-        "citationCount": max(existing["citationCount"], new["citationCount"]),
-        "citations_by_year": merged_by_year,
     }
 
 
@@ -573,8 +532,7 @@ def _load_cached_papers(cache_path):
     }
 
 
-# Publication fields that only a successful per-paper fill provides; the
-# profile-page stub has the title, year and citation count but none of these.
+# Publication fields that the Scholar profile page does not provide.
 _PUB_DETAIL_FIELDS = ("authors", "venue", "url", "pdf", "arxiv")
 
 
@@ -593,8 +551,8 @@ def _load_cached_pub_details(pubs_path):
 def _with_cached_pub_details(pub, cached_pubs):
     """Fill a publication's empty detail fields from its previously saved entry.
 
-    When a fill fails, only the stub is left, so without this a blocked run
-    would strip every author list, venue and link from the publication list.
+    Without this, every Scholar run would strip all author lists, venues and
+    links from the publication list, since the profile page lacks them.
     Fresh values always win; only empty fields are filled.
     """
     cached = cached_pubs.get(_paper_key(pub.get("title", "")))
@@ -609,13 +567,19 @@ def _with_cached_pub_details(pub, cached_pubs):
     return merged
 
 
-def _with_cached_papers(citation_papers, cached_papers):
-    """Fill papers missing from this run with their previously cached history.
+def _publications_regression(new_pubs, prev_pubs):
+    """Return a reason string if any saved paper is missing from *new_pubs*.
 
-    Freshly fetched entries win; cached ones only cover papers that failed to
-    fill (rate limiting, blocked pages), so a bad run never erases history.
+    Papers do not normally disappear: a missing one means a partial response, a
+    retitling or a corrected attribution, and each deserves a look.
     """
-    return {**cached_papers, **citation_papers}
+    new_keys = {_paper_key(p["title"]) for p in new_pubs}
+    lost = [p["title"] for p in prev_pubs or [] if _paper_key(p["title"]) not in new_keys]
+    if not lost:
+        return None
+    return f"{len(lost)} of {len(prev_pubs)} saved papers are missing:" + "".join(
+        f"\n    - {title}" for title in lost
+    )
 
 
 def _history_regression(new_history, prev_history):
@@ -641,34 +605,6 @@ def _history_regression(new_history, prev_history):
     if prev_t and new_t < prev_t / 2:
         return f"aggregate citations dropped from {prev_t} to {new_t}"
     return None
-
-
-def _save_partial_cache(cache_path, citation_papers, author_data=None):
-    """Persist citation history mid-run so a crash doesn't lose work."""
-    if author_data and author_data.get("cites_per_year"):
-        # Prefer the author-level chart aggregate when available — it's GS's
-        # own deduplicated number, not our per-paper sum.
-        aggregate = {
-            str(y): c for y, c in sorted(author_data["cites_per_year"].items())
-        }
-    else:
-        aggregate = {}
-        for pd in citation_papers.values():
-            for y, c in pd.get("citations_by_year", {}).items():
-                aggregate[y] = aggregate.get(y, 0) + c
-        aggregate = dict(sorted(aggregate.items()))
-
-    payload = {
-        "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "source": "google_scholar",
-        "citedby": (author_data or {}).get("citedby", 0),
-        "aggregate": aggregate,
-        "aggregate_source": (
-            "author_chart" if author_data and author_data.get("cites_per_year") else "paper_sum"
-        ),
-        "papers": citation_papers,
-    }
-    _write_json_atomic(cache_path, payload)
 
 
 def _write_json_atomic(path, data):
@@ -708,246 +644,125 @@ def _fetch_with_proxy_fallback(proxy_mode):
         return _do_fetch()
 
 
+def fetch_openalex_history():
+    """Return {paper key: {year: citations}} for the author's works on OpenAlex."""
+    history = {}
+    for author_id in OPENALEX_AUTHOR_IDS:
+        params = urllib.parse.urlencode({
+            "filter": f"author.id:{author_id}",
+            "select": "title,counts_by_year",
+            "per-page": 200,
+        })
+        for work in _make_request(f"{OPENALEX_WORKS_URL}?{params}")["results"]:
+            key = _paper_key(work.get("title") or "")
+            by_year = {
+                str(c["year"]): c["cited_by_count"]
+                for c in work.get("counts_by_year") or [] if c["cited_by_count"]
+            }
+            # Versions of one paper share most citers: keep the larger, don't add.
+            if key and sum(by_year.values()) > sum(history.get(key, {}).values()):
+                history[key] = by_year
+    return history
+
+
+def _top_up_history(scholar_by_year, openalex_by_year, total):
+    """Date the citations Scholar gained since its last per-paper history.
+
+    Starts from Scholar's own (frozen) yearly counts and adds only the missing
+    citations, newest year first, to years where OpenAlex has seen more. The
+    result never drops below Scholar's history nor is topped up past *total*,
+    Scholar's current count for the paper.
+    """
+    result = dict(scholar_by_year)
+    missing = total - sum(result.values())
+    for year in sorted(openalex_by_year, reverse=True):
+        extra = min(missing, openalex_by_year[year] - result.get(year, 0))
+        if extra > 0:
+            result[year] = result.get(year, 0) + extra
+            missing -= extra
+    return dict(sorted(result.items()))
+
+
+def _build_paper_histories(publications, prev_papers, openalex):
+    """Per-paper history entries for the Scholar file.
+
+    The inputs are stored next to the result ("scholar_by_year" as last fetched
+    from Scholar, "openalex_by_year"), so every run recomputes from the original
+    data and a failed OpenAlex request falls back to the saved copy.
+    """
+    papers = dict(prev_papers)  # papers no longer listed keep their history
+    for pub in publications:
+        key = _paper_key(pub["title"])
+        prev = prev_papers.get(key, {})
+        # Entries saved before OpenAlex was added hold Scholar's own counts.
+        scholar = prev.get("scholar_by_year", prev.get("citations_by_year", {}))
+        openalex_years = openalex.get(key) or prev.get("openalex_by_year", {})
+        by_year = _top_up_history(scholar, openalex_years, pub["citationCount"])
+        if by_year:
+            papers[key] = {
+                "title": pub["title"],
+                "citationCount": pub["citationCount"],
+                "citations_by_year": by_year,
+                "scholar_by_year": scholar,
+                "openalex_by_year": openalex_years,
+            }
+    return papers
+
+
 def fetch_from_google_scholar(proxy_mode="auto"):
-    """Fetch publications and citation history from Google Scholar."""
-    from scholarly import scholarly
+    """Fetch publications and citation history, using only Scholar's profile page.
 
+    Google blocks scripts from the per-paper detail pages (since Dec 2026), so
+    those are not requested: authors, venues and links come from saved data, and
+    per-paper yearly counts are topped up from OpenAlex.
+    """
     proxy_mode = _setup_scholar_proxy(proxy_mode)
-
-    # Read the previous data up front: the partial saves below overwrite
-    # SCHOLAR_HISTORY_PATH, so re-reading it later would see this run's data.
-    cached_papers = _load_cached_papers(SCHOLAR_HISTORY_PATH)
-    cached_pub_details = _load_cached_pub_details(SCHOLAR_PUBS_PATH)
 
     print("  Looking up Google Scholar profile...")
     author = _fetch_with_proxy_fallback(proxy_mode)
 
-    raw_publications = []
-    citation_papers = {}
-    failed = []  # list of (index, stub) to retry at the end
-
-    pubs = author.get("publications", [])
-    print(f"  Found {len(pubs)} publications. Filling details...")
-
-    # Throttle between fills to avoid tripping Google Scholar rate limits.
-    # Direct connection: a small delay is enough. With a proxy: be more cautious.
-    fill_delay = 2.0 if proxy_mode in ("free", "scraperapi") else 0.5
-
-    # Google sometimes answers every per-paper detail page with a JavaScript
-    # "Verifying..." check that scholarly can't pass (and that we must not try
-    # to get around). If the first few fills all fail, assume that is what is
-    # happening: stop requesting detail pages and use the profile-list stubs
-    # (title, year, citation count) plus the cached details instead.
-    blocked = False
-    n_filled = 0
-
-    for i, pub_stub in enumerate(pubs):
-        if blocked:
-            failed.append((i, pub_stub))
-            pub_filled = pub_stub
-        else:
-            # Progress log (decoupled from throttling).
-            if i > 0 and i % 5 == 0:
-                print(f"    {i}/{len(pubs)} done...")
-            if i > 0:
-                time.sleep(fill_delay)
-
-            try:
-                pub_filled = scholarly.fill(pub_stub)
-                n_filled += 1
-            except Exception as e:
-                stub_title = pub_stub.get("bib", {}).get("title", f"index {i}")
-                print(f"    Warning: could not fill \"{stub_title[:60]}\": {e}")
-                failed.append((i, pub_stub))
-                pub_filled = pub_stub
-                if n_filled == 0 and len(failed) >= BLOCKED_AFTER_N_FAILURES:
-                    blocked = True
-                    print(
-                        f"  The first {len(failed)} paper pages all failed: Google Scholar "
-                        "is likely blocking per-paper pages."
-                    )
-                    print(
-                        "  Skipping the remaining detail pages; using profile counts "
-                        "and previously cached details."
-                    )
-
-        pub, key, citation = _process_filled_pub(pub_filled)
-        raw_publications.append(pub)
-        _merge_citation(citation_papers, key, citation)
-
-        # Persist incrementally so a crash mid-run preserves progress.
-        if i and i % 10 == 0:
-            _save_partial_cache(
-                SCHOLAR_HISTORY_PATH,
-                _with_cached_papers(citation_papers, cached_papers),
-                author,
-            )
-
-    # Retry sporadic failures once with longer waits. Skip this when the detail
-    # pages are blocked outright: retrying only repeats the block. Don't switch
-    # to free proxies here either: they can't pass the check, and a dead one
-    # can hang the run in its TLS handshake.
-    if failed and not blocked:
-        print(f"  Retrying {len(failed)} papers that failed on first pass...")
-        # title -> pub mapping so the post-retry update is O(1) per paper.
-        pubs_by_title = {p["title"]: p for p in raw_publications}
-        still_failed = []
-        for idx, stub in failed:
-            stub_title = stub.get("bib", {}).get("title", f"index {idx}")
-            time.sleep(5)
-            try:
-                pub_filled = scholarly.fill(stub)
-            except Exception:
-                still_failed.append(stub_title)
-                continue
-            _, key, citation = _process_filled_pub(pub_filled)
-            _merge_citation(citation_papers, key, citation)
-            # Update the publication entry's citationCount/year if we have better data now.
-            p = pubs_by_title.get(stub_title)
-            if p is not None:
-                if pub_filled.get("num_citations") is not None:
-                    p["citationCount"] = pub_filled["num_citations"]
-                bib = pub_filled.get("bib", {})
-                if bib.get("pub_year"):
-                    try:
-                        p["year"] = int(bib["pub_year"])
-                    except (ValueError, TypeError):
-                        pass
-        if still_failed:
-            print(f"  Could not fill {len(still_failed)} papers after retry:")
-            for t in still_failed:
-                print(f"    - {t[:80]}")
-        else:
-            print("  All retries succeeded.")
-
-    # Deduplicate publications: keep the one with more citations for each title
+    raw_publications = [_pub_from_stub(stub) for stub in author.get("publications", [])]
     publications = _deduplicate_by_title(raw_publications)
-    print(f"  After deduplication: {len(publications)} (from {len(raw_publications)})")
+    print(f"  Found {len(publications)} publications ({len(raw_publications)} before deduplication).")
 
-    # Keep previously saved authors, venues and links for papers that failed
-    # to fill this run.
-    publications = [_with_cached_pub_details(p, cached_pub_details) for p in publications]
-
+    # Details: previously saved Scholar data first, then Semantic Scholar's,
+    # which covers papers that are new to the profile.
+    for path in (SCHOLAR_PUBS_PATH, S2_PUBS_PATH):
+        cached = _load_cached_pub_details(path)
+        publications = [_with_cached_pub_details(p, cached) for p in publications]
     publications = _merge_manual_and_sort(publications)
 
-    # Keep previously cached history for papers that failed to fill this run.
-    citation_papers = _with_cached_papers(citation_papers, cached_papers)
+    print("  Fetching per-paper yearly citations from OpenAlex...")
+    try:
+        openalex = fetch_openalex_history()
+        print(f"    Found {len(openalex)} cited papers.")
+    except Exception as e:
+        print(f"    Warning: OpenAlex request failed ({e}); using its saved data.")
+        openalex = {}
+    papers = _build_paper_histories(
+        publications, _load_cached_papers(SCHOLAR_HISTORY_PATH), openalex
+    )
 
-    # Use the author-level citation data from Google Scholar's profile sidebar.
-    # This is the exact aggregate shown on the profile — already deduplicated
-    # across papers and versions by Google Scholar internally.
-    # Falls back to summing per-paper data if author-level data is unavailable.
-    author_citedby = author.get("citedby", 0)
-    author_cites_per_year = author.get("cites_per_year", {})
-
-    if author_cites_per_year:
-        aggregate = {str(y): c for y, c in sorted(author_cites_per_year.items())}
+    # The per-year chart on the profile is Scholar's own aggregate, already
+    # deduplicated across papers. Fall back to summing papers if it is missing.
+    cites_per_year = author.get("cites_per_year", {})
+    if cites_per_year:
+        aggregate = {str(y): c for y, c in sorted(cites_per_year.items())}
     else:
         aggregate = {}
-        for paper_data in citation_papers.values():
-            for year, count in paper_data.get("citations_by_year", {}).items():
+        for paper in papers.values():
+            for year, count in paper["citations_by_year"].items():
                 aggregate[year] = aggregate.get(year, 0) + count
         aggregate = dict(sorted(aggregate.items()))
 
-    citation_history = {
+    return publications, {
         "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "source": "google_scholar",
-        "citedby": author_citedby,
+        "citedby": author.get("citedby", 0),
         "aggregate": aggregate,
-        # Tells --infill whether the aggregate may be recomputed from papers.
-        "aggregate_source": "author_chart" if author_cites_per_year else "paper_sum",
-        "papers": citation_papers,
+        "aggregate_source": "author_chart" if cites_per_year else "paper_sum",
+        "papers": papers,
     }
-
-    return publications, citation_history
-
-
-def _infill_missing_citations():
-    """Attempt to fill citation history only for papers with missing cites_per_year."""
-    from scholarly import scholarly, ProxyGenerator
-
-    if not os.path.exists(SCHOLAR_HISTORY_PATH):
-        print("No cached citation history found. Run --source scholar first.")
-        return
-
-    with open(SCHOLAR_HISTORY_PATH) as f:
-        cache = json.load(f)
-
-    papers = cache.get("papers", {})
-
-    # Find papers with empty citations_by_year in the cache
-    missing = {k: v for k, v in papers.items() if not v.get("citations_by_year")}
-
-    # Also find papers in publications that aren't in the cache at all
-    if os.path.exists(SCHOLAR_PUBS_PATH):
-        with open(SCHOLAR_PUBS_PATH) as f:
-            pubs = json.load(f)
-        for pub in pubs:
-            key = _paper_key(pub.get("title", ""))
-            if key and key not in papers and pub.get("citationCount", 0) > 0:
-                missing[key] = {"title": pub["title"], "citationCount": pub["citationCount"], "citations_by_year": {}}
-
-    if not missing:
-        print("All papers already have citation history. Nothing to infill.")
-        return
-
-    print(f"Found {len(missing)} papers missing citation history:")
-    for v in missing.values():
-        print(f"  - {v.get('title', '?')}")
-
-    # Set up proxy
-    try:
-        pg = ProxyGenerator()
-        pg.FreeProxies()
-        scholarly.use_proxy(pg)
-        print("  Using free proxy rotation.")
-    except Exception:
-        print("  Could not set up proxy, using direct connection.")
-
-    # Search and fill each missing paper
-    filled = 0
-    for key, paper_data in missing.items():
-        title = paper_data.get("title", "")
-        print(f"  Fetching: {title[:60]}...")
-        time.sleep(3)
-
-        try:
-            results = scholarly.search_pubs(title)
-            pub = next(results, None)
-            if pub:
-                pub_filled = scholarly.fill(pub)
-                cites_per_year = pub_filled.get("cites_per_year", {})
-                if cites_per_year:
-                    papers[key]["citations_by_year"] = {str(y): c for y, c in cites_per_year.items()}
-                    papers[key]["citationCount"] = pub_filled.get("num_citations", paper_data.get("citationCount", 0))
-                    filled += 1
-                    print(f"    Filled: {cites_per_year}")
-                else:
-                    print(f"    No cites_per_year available.")
-            else:
-                print(f"    Not found on Google Scholar.")
-        except Exception as e:
-            print(f"    Error: {e}")
-
-    if filled > 0:
-        # Rebuild the aggregate from papers, unless it is Google Scholar's own
-        # per-year chart, which is more accurate than any per-paper sum.
-        if cache.get("aggregate_source") != "author_chart":
-            aggregate = {}
-            for pd in papers.values():
-                for year, count in pd.get("citations_by_year", {}).items():
-                    aggregate[year] = aggregate.get(year, 0) + count
-            cache["aggregate"] = dict(sorted(aggregate.items()))
-
-        cache["papers"] = papers
-        cache["fetched_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-
-        with open(SCHOLAR_HISTORY_PATH, "w") as f:
-            json.dump(cache, f, indent=2)
-        print(f"\nInfilled {filled} papers. Saved {SCHOLAR_HISTORY_PATH}")
-    else:
-        print("\nNo papers could be filled this run.")
-
 
 
 # ---------------------------------------------------------------------------
@@ -1207,9 +1022,9 @@ def main():
         help="Data source: 's2' for Semantic Scholar (default), 'scholar' for Google Scholar",
     )
     parser.add_argument(
-        "--infill",
+        "--allow-shrink",
         action="store_true",
-        help="Only fetch citation history for papers missing cites_per_year data",
+        help="Save the publication list even if papers disappeared from the source",
     )
     parser.add_argument(
         "--render-html",
@@ -1231,69 +1046,32 @@ def main():
 
     if args.render_html:
         _render_html_seo()
-    elif args.infill:
-        _infill_missing_citations()
     elif args.source == "scholar":
         print("Fetching from Google Scholar...")
 
-        # Keep the previous history file's exact bytes *before* the fetch's
-        # partial saves overwrite it: the coherence check compares against it,
-        # and restoring the bytes keeps an unchanged run a true no-op in git.
-        try:
-            with open(SCHOLAR_HISTORY_PATH, "rb") as f:
-                prev_raw = f.read()
-        except OSError:
-            prev_raw = None
-        try:
-            prev_cache = json.loads(prev_raw) if prev_raw is not None else None
-        except ValueError:
-            prev_cache = None
-
-        def restore_previous_history():
-            """Undo the fetch's partial saves, if it made any."""
-            if prev_raw is None:
-                return
-            try:
-                with open(SCHOLAR_HISTORY_PATH, "rb") as f:
-                    if f.read() == prev_raw:
-                        return
-            except OSError:
-                pass
-            tmp = SCHOLAR_HISTORY_PATH + ".tmp"
-            with open(tmp, "wb") as f:
-                f.write(prev_raw)
-            os.replace(tmp, SCHOLAR_HISTORY_PATH)
-
+        prev_cache = _read_json_or_none(SCHOLAR_HISTORY_PATH)
         try:
             publications, citation_history = fetch_from_google_scholar(
                 proxy_mode=args.scholar_proxy
             )
         except Exception as e:
-            # Google Scholar rate-limits aggressively. If the fetch fails,
-            # keep the previously cached files and exit gracefully.
+            # Nothing has been written yet, so the saved files stay as they are.
             print(f"\n  Error: {e}")
-            restore_previous_history()
-            if prev_raw is not None and os.path.exists(SCHOLAR_PUBS_PATH):
-                print("  Using previously cached Scholar data (files unchanged).")
-            elif os.path.exists(SCHOLAR_HISTORY_PATH):
-                print(f"  Kept partial progress in {SCHOLAR_HISTORY_PATH}.")
-            else:
-                print("  No cached data available. Try again after a few minutes.")
-            return
-        except BaseException:
-            # Ctrl-C or a kill: still leave the last good history in place.
-            restore_previous_history()
-            raise
+            print("  Google Scholar update failed; saved files are unchanged.")
+            sys.exit(1)
+
+        if not args.allow_shrink:
+            regression = _publications_regression(publications, _read_json_or_none(SCHOLAR_PUBS_PATH))
+            if regression:
+                print(f"\n  WARNING: not saving Scholar data: {regression}")
+                print("  If they should be gone, re-run with --allow-shrink.")
+                sys.exit(1)
 
         print(f"Total publications: {len(publications)}")
 
         # Coherence check (warns; never raises). Mutates citation_history to
         # include a 'coherence' block so the saved JSON records the audit.
         issues = _check_citation_coherence(citation_history, publications, prev_cache)
-
-        # Put the previous version back so the guard and change check below
-        # compare against the last good run rather than this run's partial data.
-        restore_previous_history()
 
         pubs_written = _write_json_if_changed(SCHOLAR_PUBS_PATH, publications, volatile_keys=())
         regression = _history_regression(citation_history, prev_cache)
@@ -1321,11 +1099,13 @@ def main():
         # written the (still-best-effort) data so the website isn't left empty.
         if any(sev == "ERROR" for sev, _ in issues):
             print("\n  WARNING: hard coherence invariant violated. Inspect output above.")
+        if regression:
+            sys.exit(1)
     else:
-        main_s2()
+        main_s2(allow_shrink=args.allow_shrink)
 
 
-def main_s2():
+def main_s2(allow_shrink=False):
     print("Fetching publications from Semantic Scholar...")
     papers = fetch_all_publications()
 
@@ -1334,6 +1114,13 @@ def main_s2():
     print(f"After deduplication: {len(papers)}")
 
     publications = process_publications(papers)
+
+    if not allow_shrink:
+        regression = _publications_regression(publications, _read_json_or_none(S2_PUBS_PATH))
+        if regression:
+            print(f"\n  WARNING: not saving Semantic Scholar data: {regression}")
+            print("  If they should be gone, re-run with --allow-shrink.")
+            sys.exit(1)  # make the weekly GitHub job fail visibly
 
     if _write_json_if_changed(S2_PUBS_PATH, publications, volatile_keys=()):
         print(f"Saved {S2_PUBS_PATH}")
