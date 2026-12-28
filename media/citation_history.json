@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-28T18:43:13.231158+00:00",
+  "fetched_at": "2026-12-28T19:53:38.353544+00:00",
   "aggregate": {
     "2017": 2,
     "2018": 4,
@@ -10,7 +10,7 @@
     "2023": 90,
     "2024": 131,
     "2025": 248,
-    "2026": 389,
+    "2026": 391,
     "2027": 11
   },
   "papers": {
@@ -140,10 +140,10 @@
     },
     "autonomous_materials_synthesis_via_hierarchical_active_learn": {
       "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
-      "citationCount": 125,
+      "citationCount": 126,
       "citations_by_year": {
         "2027": 1,
-        "2026": 31,
+        "2026": 32,
         "2025": 25,
         "2024": 19,
         "2023": 24,
@@ -342,10 +342,10 @@
     },
     "ax_a_platform_for_adaptive_experimentation": {
       "title": "Ax: A Platform for Adaptive Experimentation",
-      "citationCount": 56,
+      "citationCount": 57,
       "citations_by_year": {
         "2027": 2,
-        "2026": 41,
+        "2026": 42,
         "2025": 11,
         "2024": 1
       }
