@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-24T15:38:10.895088+00:00",
+  "fetched_at": "2026-12-28T18:43:13.231158+00:00",
   "aggregate": {
     "2017": 2,
     "2018": 4,
@@ -10,8 +10,8 @@
     "2023": 90,
     "2024": 131,
     "2025": 248,
-    "2026": 386,
-    "2027": 10
+    "2026": 389,
+    "2027": 11
   },
   "papers": {
     "autonomous_materials_exploration_by_integrating_automated_ph": {
@@ -61,10 +61,10 @@
     },
     "unexpected_improvements_to_expected_improvement_for_bayesian": {
       "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
-      "citationCount": 369,
+      "citationCount": 373,
       "citations_by_year": {
-        "2027": 3,
-        "2026": 199,
+        "2027": 4,
+        "2026": 202,
         "2025": 106,
         "2024": 43,
         "2023": 4

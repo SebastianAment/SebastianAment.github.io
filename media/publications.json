@@ -129,7 +129,7 @@
     "title": "Ax: A Platform for Adaptive Experimentation",
     "year": 2025,
     "venue": "AutoML",
-    "citationCount": 56,
+    "citationCount": 57,
     "url": "https://www.semanticscholar.org/paper/a3af9cb9b758ac4931eb30e031698793eee9e56a",
     "authors": [
       "Miles Olson",
@@ -213,7 +213,7 @@
     "title": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
     "year": 2023,
     "venue": "Neural Information Processing Systems",
-    "citationCount": 369,
+    "citationCount": 373,
     "url": "https://www.semanticscholar.org/paper/0a1bf4740dc9f02c292d5489c5097cc8da7f4368",
     "authors": [
       "Sebastian E. Ament",
@@ -348,7 +348,7 @@
     "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
     "year": 2021,
     "venue": "Science Advances",
-    "citationCount": 125,
+    "citationCount": 126,
     "url": "https://www.semanticscholar.org/paper/f97f4660ef463ab04d8d869ce5ab4206f5583b8f",
     "authors": [
       "Sebastian E. Ament",
@@ -378,7 +378,7 @@
       "Sebastian E. Ament",
       "Wenting Zhao",
       "D. Guevarra",
-      "Lan Zhou",
+      "L. Zhou",
       "B. Selman",
       "R. van Dover",
       "J. Gregoire",
@@ -386,7 +386,7 @@
     ],
     "pdf": "",
     "arxiv": "https://arxiv.org/abs/2108.09523",
-    "bibtex": "@Inproceedings{Chen2021AutomatingCP,\n author = {Di Chen and Yi-Wei Bai and Sebastian E. Ament and Wenting Zhao and D. Guevarra and Lan Zhou and B. Selman and R. van Dover and J. Gregoire and Carla P. Gomes},\n booktitle = {Nature Machine Intelligence},\n title = {Automating crystal-structure phase mapping by combining deep learning with constraint reasoning},\n year = {2021}\n}\n"
+    "bibtex": "@Inproceedings{Chen2021AutomatingCP,\n author = {Di Chen and Yi-Wei Bai and Sebastian E. Ament and Wenting Zhao and D. Guevarra and L. Zhou and B. Selman and R. van Dover and J. Gregoire and Carla P. Gomes},\n booktitle = {Nature Machine Intelligence},\n title = {Automating crystal-structure phase mapping by combining deep learning with constraint reasoning},\n year = {2021}\n}\n"
   },
   {
     "title": "Sparse Bayesian Learning via Stepwise Regression",
@@ -537,7 +537,7 @@
       "Sebastian E. Ament",
       "H. Stein",
       "D. Guevarra",
-      "Lan Zhou",
+      "L. Zhou",
       "J. Haber",
       "D. Boyd",
       "M. Umehara",
@@ -545,7 +545,7 @@
       "Carla P. Gomes"
     ],
     "pdf": "",
-    "bibtex": "@Inproceedings{Ament2019MulticomponentBL,\n author = {Sebastian E. Ament and H. Stein and D. Guevarra and Lan Zhou and J. Haber and D. Boyd and M. Umehara and J. Gregoire and Carla P. Gomes},\n booktitle = {npj Computational Materials},\n title = {Multi-component background learning automates signal detection for spectroscopic data},\n year = {2019}\n}\n"
+    "bibtex": "@Inproceedings{Ament2019MulticomponentBL,\n author = {Sebastian E. Ament and H. Stein and D. Guevarra and L. Zhou and J. Haber and D. Boyd and M. Umehara and J. Gregoire and Carla P. Gomes},\n booktitle = {npj Computational Materials},\n title = {Multi-component background learning automates signal detection for spectroscopic data},\n year = {2019}\n}\n"
   },
   {
     "title": "Deep Reasoning Networks: Thinking Fast and Slow",

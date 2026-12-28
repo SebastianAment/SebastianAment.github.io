@@ -1,7 +1,7 @@
 {
-  "fetched_at": "2026-12-24T15:36:15.204581+00:00",
+  "fetched_at": "2026-12-28T18:43:19.109516+00:00",
   "source": "google_scholar",
-  "citedby": 1400,
+  "citedby": 1421,
   "aggregate": {
     "2018": 4,
     "2019": 5,
@@ -10,19 +10,19 @@
     "2022": 97,
     "2023": 100,
     "2024": 168,
-    "2025": 343,
-    "2026": 604
+    "2025": 342,
+    "2026": 623
   },
   "aggregate_source": "author_chart",
   "papers": {
     "unexpected_improvements_to_expected_improvement_for_bayesian": {
       "title": "Unexpected improvements to expected improvement for bayesian optimization",
-      "citationCount": 495,
+      "citationCount": 507,
       "citations_by_year": {
         "2023": 2,
         "2024": 49,
         "2025": 152,
-        "2026": 269
+        "2026": 273
       },
       "scholar_by_year": {
         "2023": 2,
@@ -31,7 +31,7 @@
         "2026": 211
       },
       "openalex_by_year": {
-        "2026": 269,
+        "2026": 273,
         "2025": 135,
         "2024": 37,
         "2023": 1
@@ -39,14 +39,14 @@
     },
     "autonomous_materials_synthesis_via_hierarchical_active_learn": {
       "title": "Autonomous materials synthesis via hierarchical active learning of nonequilibrium phase diagrams",
-      "citationCount": 138,
+      "citationCount": 139,
       "citations_by_year": {
         "2021": 2,
         "2022": 13,
         "2023": 23,
         "2024": 25,
         "2025": 26,
-        "2026": 49
+        "2026": 50
       },
       "scholar_by_year": {
         "2021": 2,
@@ -57,7 +57,7 @@
         "2026": 42
       },
       "openalex_by_year": {
-        "2026": 50,
+        "2026": 52,
         "2025": 28,
         "2024": 25,
         "2023": 23,
@@ -85,7 +85,7 @@
         "2026": 25
       },
       "openalex_by_year": {
-        "2026": 21,
+        "2026": 22,
         "2025": 16,
         "2024": 15,
         "2023": 19,
@@ -95,7 +95,7 @@
     },
     "ax_a_platform_for_adaptive_experimentation": {
       "title": "Ax: A platform for adaptive experimentation",
-      "citationCount": 88,
+      "citationCount": 92,
       "citations_by_year": {
         "2025": 15,
         "2026": 55
@@ -105,13 +105,13 @@
         "2026": 55
       },
       "openalex_by_year": {
-        "2026": 36,
+        "2026": 39,
         "2025": 6
       }
     },
     "bayesian_optimization_over_highdimensional_combinatorial_spa": {
       "title": "Bayesian optimization over high-dimensional combinatorial spaces via dictionary-based embeddings",
-      "citationCount": 69,
+      "citationCount": 70,
       "citations_by_year": {
         "2023": 6,
         "2024": 11,
@@ -578,10 +578,10 @@
     },
     "probabilistic_phase_labeling_and_lattice_refinement_for_auto": {
       "title": "Probabilistic phase labeling and lattice refinement for autonomous materials research",
-      "citationCount": 15,
+      "citationCount": 16,
       "citations_by_year": {
         "2025": 2,
-        "2026": 13
+        "2026": 14
       },
       "scholar_by_year": {
         "2025": 2,
@@ -645,7 +645,7 @@
     },
     "boxcrete_a_bayesian_optimization_opensource_ai_model_for_con": {
       "title": "BOxCrete: A Bayesian Optimization Open-Source AI Model for Concrete Strength Forecasting and Mix Optimization",
-      "citationCount": 9,
+      "citationCount": 10,
       "citations_by_year": {
         "2026": 9
       },
@@ -732,7 +732,7 @@
     },
     "autonomous_materials_exploration_integrates_automated_phase_": {
       "title": "Autonomous Materials Exploration Integrates Automated Phase Identification and AI Agents Enhanced by Human Guidance",
-      "citationCount": 3,
+      "citationCount": 4,
       "citations_by_year": {
         "2026": 2
       },
@@ -754,10 +754,23 @@
     }
   },
   "coherence": {
-    "citedby": 1400,
-    "sum_aggregate": 1381,
-    "sum_paper_counts": 1384,
-    "gap_total_minus_aggregate": 19,
-    "issues": []
+    "citedby": 1421,
+    "sum_aggregate": 1399,
+    "sum_paper_counts": 1405,
+    "gap_total_minus_aggregate": 22,
+    "issues": [
+      {
+        "severity": "INFO",
+        "message": "citedby: 1400 -> 1421 (+21)"
+      },
+      {
+        "severity": "INFO",
+        "message": "  2025: 343 -> 342 (-1)"
+      },
+      {
+        "severity": "INFO",
+        "message": "  2026: 604 -> 623 (+19)"
+      }
+    ]
   }
 }
